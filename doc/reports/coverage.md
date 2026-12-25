@@ -2,17 +2,17 @@
 
 # Coverage report
 
-Run on 2026-12-25 with Node v24.24.0. Measured by Node's built-in V8 coverage while the unit tests ran; it counts the project's own source files (`src/app`, `src/extensions`, `src/ui`), not tests or the DOM emulator.
+Run on 2026-12-25 with Node v20.20.2. Measured by Node's built-in V8 coverage while the unit tests ran; it counts the project's own source files (`src/app`, `src/extensions`, `src/ui`), not tests or the DOM emulator.
 
 ## Overall
 
 | | Covered | Total | Coverage |
 | --- | --- | --- | --- |
-| Lines | 5734 | 7129 | **80.4%** |
-| Branches | 2096 | 2444 | 85.8% |
-| Functions | 786 | 1141 | 68.9% |
+| Lines | 5523 | 7129 | **77.5%** |
+| Branches | 2088 | 2438 | 85.6% |
+| Functions | 786 | 1044 | 75.3% |
 
-79 of 163 source files were loaded by at least one test; the other 84 are listed [below](#source-files-no-test-loads) and are **not** in these numbers.
+79 of 162 source files were loaded by at least one test; the other 83 are listed [below](#source-files-no-test-loads) and are **not** in these numbers.
 
 ## By area
 
@@ -20,7 +20,7 @@ Run on 2026-12-25 with Node v24.24.0. Measured by Node's built-in V8 coverage wh
 | --- | --- | --- | --- | --- |
 | Application | 21 | 81.9% | 80.8% | 84.6% |
 | Extensions | 1 | 100.0% | 84.8% | 100.0% |
-| UI library | 57 | 79.2% | 90.7% | 62.5% |
+| UI library | 57 | 74.4% | 90.5% | 70.9% |
 
 ## Files
 
@@ -49,82 +49,82 @@ Run on 2026-12-25 with Node v24.24.0. Measured by Node's built-in V8 coverage wh
 | `src/app/settings/vendorlibs.js` | 69.8% | 75.0% | 70.0% | 3 |
 | `src/extensions/doclab-mdn-docs/convert.js` | 100.0% | 84.8% | 100.0% |  |
 | `src/ui/banner/index.ts` | 98.4% | 95.2% | 75.0% | 4 |
-| `src/ui/button/index.ts` | 97.7% | 100.0% | 70.0% | 3 |
-| `src/ui/card/index.ts` | 49.2% | 100.0% | 7.7% | 12 |
-| `src/ui/checkbox/index.ts` | 89.3% | 83.3% | 70.6% | 5 |
-| `src/ui/code-block/highlight.ts` | 100.0% | 96.2% | 100.0% |  |
+| `src/ui/button/index.ts` | 95.5% | 100.0% | 70.0% | 3 |
+| `src/ui/card/index.ts` | 54.0% | 100.0% | 7.7% | 12 |
+| `src/ui/checkbox/index.ts` | 80.4% | 83.3% | 70.6% | 5 |
+| `src/ui/code-block/highlight.ts` | 96.1% | 96.2% | 100.0% |  |
 | `src/ui/code-block/index.ts` | 94.9% | 96.7% | 68.4% | 6 |
-| `src/ui/composer/index.ts` | 98.8% | 97.1% | 82.1% | 5 |
-| `src/ui/dialog/index.ts` | 100.0% | 94.7% | 84.6% | 2 |
-| `src/ui/element/clipboard.ts` | 88.9% | 75.0% | 100.0% |  |
-| `src/ui/element/dismiss.ts` | 100.0% | 72.7% | 75.0% | 1 |
-| `src/ui/element/focus.ts` | 32.1% | 100.0% | 0.0% | 5 |
+| `src/ui/composer/index.ts` | 96.5% | 97.1% | 82.1% | 5 |
+| `src/ui/dialog/index.ts` | 98.0% | 94.7% | 84.6% | 2 |
+| `src/ui/element/clipboard.ts` | 100.0% | 75.0% | 100.0% |  |
+| `src/ui/element/dismiss.ts` | 55.0% | 80.0% | 75.0% | 1 |
+| `src/ui/element/focus.ts` | 33.9% | 100.0% | 0.0% | 5 |
 | `src/ui/element/id.ts` | 100.0% | 100.0% | 100.0% |  |
-| `src/ui/element/index.ts` | 95.0% | 97.5% | 96.2% | 1 |
-| `src/ui/element/keys.ts` | 100.0% | 95.8% | 100.0% |  |
-| `src/ui/element/popup.ts` | 96.7% | 61.5% | 100.0% |  |
-| `src/ui/element/position.ts` | 92.1% | 100.0% | 75.0% | 1 |
-| `src/ui/empty-state/index.ts` | 75.0% | 100.0% | 11.1% | 8 |
-| `src/ui/field/index.ts` | 54.1% | 66.7% | 8.3% | 11 |
-| `src/ui/file-button/index.ts` | 53.8% | 100.0% | 9.1% | 10 |
-| `src/ui/form-element/index.ts` | 94.1% | 94.7% | 63.6% | 16 |
-| `src/ui/graph/index.ts` | 28.6% | 66.7% | 3.3% | 29 |
-| `src/ui/graph/layout.ts` | 100.0% | 100.0% | 100.0% |  |
-| `src/ui/icon-button/index.ts` | 95.7% | 71.4% | 60.0% | 4 |
+| `src/ui/element/index.ts` | 95.7% | 97.5% | 96.2% | 1 |
+| `src/ui/element/keys.ts` | 80.2% | 95.7% | 100.0% |  |
+| `src/ui/element/popup.ts` | 93.3% | 61.5% | 100.0% |  |
+| `src/ui/element/position.ts` | 58.7% | 100.0% | 75.0% | 1 |
+| `src/ui/empty-state/index.ts` | 67.5% | 100.0% | 11.1% | 8 |
+| `src/ui/field/index.ts` | 28.4% | 66.7% | 33.3% | 2 |
+| `src/ui/file-button/index.ts` | 46.2% | 100.0% | 9.1% | 10 |
+| `src/ui/form-element/index.ts` | 91.4% | 94.7% | 63.6% | 16 |
+| `src/ui/graph/index.ts` | 13.2% | 66.7% | 50.0% | 1 |
+| `src/ui/graph/layout.ts` | 87.5% | 100.0% | 100.0% |  |
+| `src/ui/icon-button/index.ts` | 89.4% | 71.4% | 60.0% | 4 |
 | `src/ui/icon/icons.ts` | 100.0% | 100.0% | – |  |
-| `src/ui/icon/index.ts` | 100.0% | 77.8% | 44.4% | 5 |
+| `src/ui/icon/index.ts` | 92.7% | 77.8% | 44.4% | 5 |
 | `src/ui/index.ts` | 98.7% | 100.0% | 0.0% | 1 |
-| `src/ui/input/index.ts` | 96.9% | 90.9% | 70.4% | 8 |
-| `src/ui/listbox/index.ts` | 91.8% | 88.9% | 80.0% | 7 |
+| `src/ui/input/index.ts` | 96.9% | 90.3% | 70.4% | 8 |
+| `src/ui/listbox/index.ts` | 95.4% | 87.7% | 80.0% | 7 |
 | `src/ui/log-view/index.ts` | 100.0% | 100.0% | 89.7% | 3 |
 | `src/ui/markdown/index.ts` | 96.8% | 81.8% | 87.5% | 2 |
-| `src/ui/markdown/render.ts` | 96.3% | 82.9% | 81.0% | 4 |
-| `src/ui/menu-item/index.ts` | 43.9% | 100.0% | 9.1% | 10 |
-| `src/ui/menu/index.ts` | 39.8% | 66.7% | 6.3% | 15 |
+| `src/ui/markdown/render.ts` | 95.4% | 82.9% | 81.0% | 4 |
+| `src/ui/menu-item/index.ts` | 52.6% | 100.0% | 9.1% | 10 |
+| `src/ui/menu/index.ts` | 26.2% | 66.7% | 50.0% | 1 |
 | `src/ui/message/index.ts` | 97.6% | 97.6% | 81.8% | 4 |
-| `src/ui/message/reasoning.ts` | 100.0% | 83.3% | 100.0% |  |
-| `src/ui/panel/index.ts` | 94.0% | 82.4% | 76.0% | 6 |
-| `src/ui/progress/index.ts` | 100.0% | 95.2% | 63.6% | 4 |
-| `src/ui/properties/index.ts` | 98.1% | 83.1% | 85.3% | 5 |
-| `src/ui/properties/values.ts` | 100.0% | 100.0% | 100.0% |  |
-| `src/ui/section/index.ts` | 100.0% | 92.3% | 90.0% | 1 |
-| `src/ui/segment/index.ts` | 100.0% | 83.3% | 57.1% | 3 |
-| `src/ui/segmented/index.ts` | 93.3% | 89.2% | 90.5% | 2 |
-| `src/ui/select/index.ts` | 88.6% | 90.3% | 78.3% | 5 |
-| `src/ui/sidebar/index.ts` | 49.0% | 66.7% | 5.3% | 18 |
-| `src/ui/slider/index.ts` | 88.5% | 73.3% | 69.2% | 4 |
-| `src/ui/spinner/index.ts` | 59.3% | 100.0% | 25.0% | 3 |
-| `src/ui/splash/index.ts` | 65.0% | 66.7% | 6.3% | 15 |
+| `src/ui/message/reasoning.ts` | 57.9% | 83.3% | 100.0% |  |
+| `src/ui/panel/index.ts` | 98.8% | 82.4% | 76.0% | 6 |
+| `src/ui/progress/index.ts` | 93.9% | 95.2% | 63.6% | 4 |
+| `src/ui/properties/index.ts` | 97.4% | 81.7% | 85.3% | 5 |
+| `src/ui/properties/values.ts` | 93.8% | 100.0% | 100.0% |  |
+| `src/ui/section/index.ts` | 97.8% | 92.3% | 90.0% | 1 |
+| `src/ui/segment/index.ts` | 96.7% | 83.3% | 57.1% | 3 |
+| `src/ui/segmented/index.ts` | 92.1% | 89.2% | 90.5% | 2 |
+| `src/ui/select/index.ts` | 87.1% | 90.3% | 78.3% | 5 |
+| `src/ui/sidebar/index.ts` | 22.1% | 66.7% | 50.0% | 1 |
+| `src/ui/slider/index.ts` | 85.2% | 73.3% | 69.2% | 4 |
+| `src/ui/spinner/index.ts` | 66.7% | 100.0% | 25.0% | 3 |
+| `src/ui/splash/index.ts` | 26.7% | 66.7% | 50.0% | 1 |
 | `src/ui/switch/index.ts` | 100.0% | 100.0% | 100.0% |  |
-| `src/ui/tab/index.ts` | 100.0% | 100.0% | 62.5% | 3 |
-| `src/ui/tabs/index.ts` | 98.8% | 91.2% | 100.0% |  |
-| `src/ui/tag/index.ts` | 94.4% | 100.0% | 62.5% | 3 |
-| `src/ui/textarea/index.ts` | 93.7% | 89.3% | 68.4% | 6 |
-| `src/ui/toast-region/index.ts` | 100.0% | 89.3% | 88.2% | 2 |
-| `src/ui/toast/index.ts` | 84.2% | 93.8% | 64.3% | 10 |
-| `src/ui/tooltip/index.ts` | 35.9% | 66.7% | 5.9% | 16 |
-| `src/ui/tree-item/index.ts` | 60.6% | 100.0% | 5.6% | 17 |
-| `src/ui/tree/index.ts` | 10.2% | 66.7% | 50.0% | 1 |
+| `src/ui/tab/index.ts` | 97.0% | 100.0% | 62.5% | 3 |
+| `src/ui/tabs/index.ts` | 98.8% | 88.2% | 100.0% |  |
+| `src/ui/tag/index.ts` | 97.2% | 100.0% | 62.5% | 3 |
+| `src/ui/textarea/index.ts` | 97.5% | 88.9% | 68.4% | 6 |
+| `src/ui/toast-region/index.ts` | 96.7% | 89.3% | 88.2% | 2 |
+| `src/ui/toast/index.ts` | 85.1% | 93.8% | 64.3% | 10 |
+| `src/ui/tooltip/index.ts` | 20.4% | 66.7% | 50.0% | 1 |
+| `src/ui/tree-item/index.ts` | 57.7% | 100.0% | 5.6% | 17 |
+| `src/ui/tree/index.ts` | 11.6% | 66.7% | 50.0% | 1 |
 
 ## Most lines not run
 
 | File | Lines not run | Of |
 | --- | --- | --- |
-| `src/ui/tree/index.ts` | 202 | 225 |
-| `src/ui/graph/index.ts` | 157 | 220 |
+| `src/ui/tree/index.ts` | 199 | 225 |
+| `src/ui/graph/index.ts` | 191 | 220 |
 | `src/app/llm/localmodels.js` | 105 | 172 |
 | `src/app/settings/explorer.js` | 104 | 212 |
+| `src/ui/tooltip/index.ts` | 82 | 103 |
+| `src/ui/sidebar/index.ts` | 81 | 104 |
+| `src/ui/menu/index.ts` | 76 | 103 |
 | `src/app/docs/graph.js` | 73 | 398 |
-| `src/ui/tooltip/index.ts` | 66 | 103 |
-| `src/ui/menu/index.ts` | 62 | 103 |
 | `src/app/llm/download.js` | 57 | 63 |
-| `src/ui/sidebar/index.ts` | 53 | 104 |
+| `src/ui/field/index.ts` | 53 | 74 |
 | `src/app/docs/meta.js` | 52 | 321 |
 | `src/app/project/project.js` | 49 | 191 |
-| `src/ui/element/focus.ts` | 38 | 56 |
-| `src/ui/field/index.ts` | 34 | 74 |
-| `src/ui/card/index.ts` | 32 | 63 |
-| `src/ui/menu-item/index.ts` | 32 | 57 |
+| `src/ui/splash/index.ts` | 44 | 60 |
+| `src/ui/element/focus.ts` | 37 | 56 |
+| `src/ui/file-button/index.ts` | 35 | 65 |
 
 ## Functions no test runs
 
@@ -272,375 +272,324 @@ Lines not run: 23–38, 84–96
 <details>
 <summary><code>src/ui/banner/index.ts</code> — 4 functions</summary>
 
-- `set level` (line 21)
-- `set heading` (line 25)
-- `set dismissible` (line 27)
-- `show` (line 29)
+- `set level` (line 27)
+- `set heading` (line 29)
+- `set dismissible` (line 31)
+- `show` (line 34)
 
 </details>
 
 <details>
 <summary><code>src/ui/button/index.ts</code> — 3 functions</summary>
 
-- `set type` (line 20)
-- `get variant` (line 21)
-- `set variant` (line 23)
+- `set type` (line 26)
+- `get variant` (line 27)
+- `set variant` (line 28)
 
 </details>
 
 <details>
 <summary><code>src/ui/card/index.ts</code> — 12 functions</summary>
 
-- `get heading` (line 21)
-- `set heading` (line 23)
-- `get description` (line 24)
-- `set description` (line 25)
-- `get selected` (line 26)
-- `set selected` (line 26)
-- `get interactive` (line 27)
-- `set interactive` (line 28)
-- `get disabled` (line 29)
-- `set disabled` (line 30)
-- `ready` (line 31)
-- `update` (line 37)
+- `get heading` (line 23)
+- `set heading` (line 24)
+- `get description` (line 25)
+- `set description` (line 26)
+- `get selected` (line 27)
+- `set selected` (line 28)
+- `get interactive` (line 29)
+- `set interactive` (line 30)
+- `get disabled` (line 31)
+- `set disabled` (line 32)
+- `ready` (line 35)
+- `update` (line 44)
 
 </details>
 
 <details>
 <summary><code>src/ui/checkbox/index.ts</code> — 5 functions</summary>
 
-- `set checked` (line 20)
-- `set indeterminate` (line 26)
-- `set value` (line 29)
-- `toggle` (line 30)
-- `restoreValue` (line 48)
+- `set checked` (line 21)
+- `set indeterminate` (line 28)
+- `set value` (line 31)
+- `toggle` (line 32)
+- `restoreValue` (line 53)
 
 </details>
 
 <details>
 <summary><code>src/ui/code-block/index.ts</code> — 6 functions</summary>
 
-- `set language` (line 30)
-- `set filename` (line 32)
-- `#watcher` (line 27)
-- `(anonymous)` (line 48)
+- `#watcher` (line 31)
+- `set language` (line 35)
+- `set filename` (line 37)
 - `(anonymous)` (line 50)
-- `(anonymous)` (line 72)
+- `(anonymous)` (line 56)
+- `(anonymous)` (line 74)
 
 </details>
 
 <details>
 <summary><code>src/ui/composer/index.ts</code> — 5 functions</summary>
 
-- `set placeholder` (line 26)
-- `set disabled` (line 29)
-- `set value` (line 32)
-- `closeOptions` (line 38)
-- `coarse.addEventListener.signal` (line 50)
+- `set placeholder` (line 29)
+- `set disabled` (line 31)
+- `set value` (line 35)
+- `closeOptions` (line 42)
+- `coarse.addEventListener.signal` (line 52)
 
 </details>
 
 <details>
 <summary><code>src/ui/dialog/index.ts</code> — 2 functions</summary>
 
-- `set heading` (line 21)
-- `(anonymous)` (line 32)
+- `set heading` (line 22)
+- `(anonymous)` (line 33)
 
 </details>
 
 <details>
 <summary><code>src/ui/element/dismiss.ts</code> — 1 function</summary>
 
-- `(anonymous)` (line 8)
+- `active` (line 17)
 
 </details>
 
 <details>
 <summary><code>src/ui/element/focus.ts</code> — 5 functions</summary>
 
-- `usable` (line 2)
+- `usable` (line 3)
 - `focusableIn` (line 14)
 - `deepActiveElement` (line 29)
-- `trapFocus` (line 38)
-- `rememberFocus` (line 55)
+- `trapFocus` (line 39)
+- `rememberFocus` (line 54)
 
 </details>
 
 <details>
 <summary><code>src/ui/element/index.ts</code> — 1 function</summary>
 
-- `get globalStyles` (line 43)
+- `get globalStyles` (line 46)
 
 </details>
 
 <details>
 <summary><code>src/ui/element/position.ts</code> — 1 function</summary>
 
-- `placePopup` (line 40)
+- `placePopup` (line 54)
 
 </details>
 
 <details>
 <summary><code>src/ui/empty-state/index.ts</code> — 8 functions</summary>
 
-- `get icon` (line 17)
-- `set icon` (line 19)
-- `get heading` (line 20)
-- `set heading` (line 21)
-- `get description` (line 22)
-- `set description` (line 22)
-- `ready` (line 24)
-- `update` (line 26)
+- `get icon` (line 19)
+- `set icon` (line 20)
+- `get heading` (line 21)
+- `set heading` (line 22)
+- `get description` (line 23)
+- `set description` (line 24)
+- `ready` (line 26)
+- `update` (line 29)
 
 </details>
 
 <details>
-<summary><code>src/ui/field/index.ts</code> — 11 functions</summary>
+<summary><code>src/ui/field/index.ts</code> — 2 functions</summary>
 
-- `isControl` (line 5)
-- `<instance_members_initializer>` (line 19)
-- `get label` (line 21)
-- `set label` (line 22)
-- `get help` (line 24)
-- `set help` (line 25)
-- `get error` (line 27)
-- `set error` (line 27)
-- `get controls` (line 30)
-- `ready` (line 31)
-- `update` (line 47)
+- `isControl` (line 7)
+- `<instance_members_initializer>` (line 21)
 
 </details>
 
 <details>
 <summary><code>src/ui/file-button/index.ts</code> — 10 functions</summary>
 
-- `get files` (line 18)
-- `get value` (line 18)
-- `set value` (line 20)
-- `clear` (line 23)
-- `control` (line 26)
-- `get #file` (line 28)
-- `ready` (line 32)
-- `paint` (line 38)
-- `formValue` (line 52)
-- `resetValue` (line 59)
+- `get files` (line 20)
+- `get value` (line 21)
+- `set value` (line 22)
+- `clear` (line 28)
+- `control` (line 32)
+- `get #file` (line 33)
+- `ready` (line 36)
+- `paint` (line 43)
+- `formValue` (line 56)
+- `resetValue` (line 65)
 
 </details>
 
 <details>
 <summary><code>src/ui/form-element/index.ts</code> — 16 functions</summary>
 
-- `get name` (line 29)
-- `set name` (line 29)
-- `set disabled` (line 39)
-- `set required` (line 43)
-- `set invalid` (line 46)
-- `set label` (line 48)
-- `get type` (line 49)
-- `get value` (line 51)
-- `set value` (line 51)
-- `get validationMessage` (line 61)
-- `reportValidity` (line 63)
-- `setCustomValidity` (line 66)
-- `resetValue` (line 71)
-- `restoreValue` (line 72)
-- `paint` (line 78)
-- `formStateRestoreCallback` (line 130)
+- `get name` (line 43)
+- `set name` (line 44)
+- `set disabled` (line 47)
+- `set required` (line 49)
+- `set invalid` (line 52)
+- `set label` (line 55)
+- `get type` (line 58)
+- `get value` (line 60)
+- `set value` (line 61)
+- `get validationMessage` (line 69)
+- `reportValidity` (line 72)
+- `setCustomValidity` (line 74)
+- `resetValue` (line 85)
+- `restoreValue` (line 86)
+- `paint` (line 92)
+- `formStateRestoreCallback` (line 148)
 
 </details>
 
 <details>
-<summary><code>src/ui/graph/index.ts</code> — 29 functions</summary>
+<summary><code>src/ui/graph/index.ts</code> — 1 function</summary>
 
-- `<instance_members_initializer>` (line 25)
-- `get nodes` (line 36)
-- `set nodes` (line 37)
-- `get edges` (line 38)
-- `set edges` (line 39)
-- `set positions` (line 39)
-- `set nodeColors` (line 43)
-- `set edgeStyles` (line 44)
-- `get focusId` (line 47)
-- `set focusId` (line 48)
-- `redraw` (line 48)
-- `get size` (line 49)
-- `get view` (line 51)
-- `zoomBy` (line 54)
-- `resetView` (line 55)
-- `get #canvas` (line 57)
-- `ready` (line 57)
-- `connected` (line 119)
-- `disconnected` (line 122)
-- `update` (line 123)
-- `#changed` (line 127)
-- `#zoomAt` (line 129)
-- `#viewChanged` (line 140)
-- `#select` (line 143)
-- `#list` (line 147)
-- `#pos` (line 164)
-- `#radius` (line 166)
-- `#hit` (line 167)
-- `#draw` (line 178)
+- `<instance_members_initializer>` (line 27)
 
 </details>
 
 <details>
 <summary><code>src/ui/icon-button/index.ts</code> — 4 functions</summary>
 
-- `set icon` (line 18)
-- `set label` (line 19)
-- `get pressed` (line 21)
-- `set pressed` (line 21)
+- `set icon` (line 19)
+- `set label` (line 21)
+- `get pressed` (line 22)
+- `set pressed` (line 23)
 
 </details>
 
 <details>
 <summary><code>src/ui/icon/index.ts</code> — 5 functions</summary>
 
-- `register` (line 20)
-- `has` (line 21)
-- `get names` (line 21)
-- `set name` (line 23)
-- `set label` (line 25)
+- `register` (line 21)
+- `has` (line 22)
+- `get names` (line 23)
+- `set name` (line 26)
+- `set label` (line 28)
 
 </details>
 
 <details>
 <summary><code>src/ui/index.ts</code> — 1 function</summary>
 
-- `defineAll` (line 65)
+- `defineAll` (line 75)
 
 </details>
 
 <details>
 <summary><code>src/ui/input/index.ts</code> — 8 functions</summary>
 
-- `set type` (line 24)
-- `get placeholder` (line 24)
-- `set placeholder` (line 25)
-- `set readOnly` (line 29)
-- `set clearable` (line 32)
-- `get suggestions` (line 39)
-- `get valueAsNumber` (line 42)
-- `select` (line 43)
+- `set type` (line 31)
+- `get placeholder` (line 32)
+- `set placeholder` (line 33)
+- `set readOnly` (line 35)
+- `set clearable` (line 37)
+- `get suggestions` (line 46)
+- `get valueAsNumber` (line 48)
+- `select` (line 51)
 
 </details>
 
 <details>
 <summary><code>src/ui/listbox/index.ts</code> — 7 functions</summary>
 
-- `get items` (line 36)
-- `set value` (line 41)
-- `get query` (line 44)
-- `(anonymous)` (line 61)
-- `(anonymous)` (line 63)
-- `(anonymous)` (line 69)
-- `(anonymous)` (line 189)
+- `get items` (line 49)
+- `set value` (line 55)
+- `get query` (line 57)
+- `(anonymous)` (line 71)
+- `(anonymous)` (line 73)
+- `(anonymous)` (line 76)
+- `(anonymous)` (line 184)
 
 </details>
 
 <details>
 <summary><code>src/ui/log-view/index.ts</code> — 3 functions</summary>
 
-- `get entries` (line 26)
-- `set max` (line 28)
-- `set levels` (line 37)
+- `get entries` (line 37)
+- `set max` (line 39)
+- `set levels` (line 45)
 
 </details>
 
 <details>
 <summary><code>src/ui/markdown/index.ts</code> — 2 functions</summary>
 
-- `get configured` (line 28)
-- `#watcher` (line 31)
+- `get configured` (line 38)
+- `#watcher` (line 42)
 
 </details>
 
 <details>
 <summary><code>src/ui/markdown/render.ts</code> — 4 functions</summary>
 
-- `startsBlock` (line 29)
-- `(anonymous)` (line 14)
+- `startsBlock` (line 31)
 - `(anonymous)` (line 15)
-- `(anonymous)` (line 54)
+- `(anonymous)` (line 16)
+- `(anonymous)` (line 55)
 
 </details>
 
 <details>
 <summary><code>src/ui/menu-item/index.ts</code> — 10 functions</summary>
 
-- `get value` (line 17)
-- `set value` (line 19)
-- `get disabled` (line 20)
-- `set disabled` (line 21)
-- `get checked` (line 22)
-- `set checked` (line 22)
-- `get checkable` (line 23)
-- `select` (line 25)
-- `ready` (line 38)
+- `get value` (line 19)
+- `set value` (line 20)
+- `get disabled` (line 21)
+- `set disabled` (line 22)
+- `get checked` (line 23)
+- `set checked` (line 24)
+- `get checkable` (line 25)
+- `select` (line 29)
+- `ready` (line 42)
 - `update` (line 50)
 
 </details>
 
 <details>
-<summary><code>src/ui/menu/index.ts</code> — 15 functions</summary>
+<summary><code>src/ui/menu/index.ts</code> — 1 function</summary>
 
-- `<instance_members_initializer>` (line 29)
-- `get open` (line 31)
-- `set open` (line 32)
-- `get align` (line 34)
-- `set align` (line 36)
-- `toggle` (line 36)
-- `close` (line 37)
-- `ready` (line 37)
-- `update` (line 48)
-- `disconnected` (line 75)
-- `#trigger` (line 76)
-- `#items` (line 76)
-- `#focusItem` (line 79)
-- `#onKey` (line 84)
-- `#position` (line 99)
+- `<instance_members_initializer>` (line 25)
 
 </details>
 
 <details>
 <summary><code>src/ui/message/index.ts</code> — 4 functions</summary>
 
-- `set author` (line 35)
-- `get value` (line 38)
-- `get sources` (line 42)
-- `(anonymous)` (line 48)
+- `set author` (line 47)
+- `get value` (line 50)
+- `get sources` (line 52)
+- `(anonymous)` (line 61)
 
 </details>
 
 <details>
 <summary><code>src/ui/panel/index.ts</code> — 6 functions</summary>
 
-- `set heading` (line 29)
-- `get label` (line 30)
-- `set label` (line 30)
-- `get size` (line 31)
-- `set size` (line 33)
-- `set persistent` (line 34)
+- `set heading` (line 31)
+- `get label` (line 32)
+- `set label` (line 33)
+- `get size` (line 34)
+- `set size` (line 35)
+- `set persistent` (line 37)
 
 </details>
 
 <details>
 <summary><code>src/ui/progress/index.ts</code> — 4 functions</summary>
 
-- `set max` (line 17)
-- `set value` (line 20)
-- `get indeterminate` (line 21)
-- `set label` (line 45)
+- `set max` (line 18)
+- `set value` (line 21)
+- `get indeterminate` (line 22)
+- `set label` (line 46)
 
 </details>
 
 <details>
 <summary><code>src/ui/properties/index.ts</code> — 5 functions</summary>
 
-- `get suggestions` (line 32)
-- `set readOnly` (line 40)
-- `(anonymous)` (line 107)
+- `get suggestions` (line 40)
+- `set readOnly` (line 44)
+- `(anonymous)` (line 115)
 - `(anonymous)` (line 143)
 - `(anonymous)` (line 145)
 
@@ -649,205 +598,159 @@ Lines not run: 23–38, 84–96
 <details>
 <summary><code>src/ui/section/index.ts</code> — 1 function</summary>
 
-- `toggle` (line 20)
+- `toggle` (line 22)
 
 </details>
 
 <details>
 <summary><code>src/ui/segment/index.ts</code> — 3 functions</summary>
 
-- `set value` (line 16)
-- `set disabled` (line 18)
-- `get selected` (line 19)
+- `set value` (line 17)
+- `set disabled` (line 19)
+- `get selected` (line 20)
 
 </details>
 
 <details>
 <summary><code>src/ui/segmented/index.ts</code> — 2 functions</summary>
 
-- `set value` (line 26)
-- `restoreValue` (line 53)
+- `set value` (line 28)
+- `restoreValue` (line 58)
 
 </details>
 
 <details>
 <summary><code>src/ui/select/index.ts</code> — 5 functions</summary>
 
-- `set value` (line 23)
-- `get selectedIndex` (line 26)
-- `set selectedIndex` (line 29)
-- `get options` (line 30)
-- `#apply` (line 56)
+- `set value` (line 24)
+- `get selectedIndex` (line 29)
+- `set selectedIndex` (line 30)
+- `get options` (line 31)
+- `#apply` (line 61)
 
 </details>
 
 <details>
-<summary><code>src/ui/sidebar/index.ts</code> — 18 functions</summary>
+<summary><code>src/ui/sidebar/index.ts</code> — 1 function</summary>
 
-- `<instance_members_initializer>` (line 25)
-- `get heading` (line 28)
-- `set heading` (line 30)
-- `get open` (line 31)
-- `set open` (line 33)
-- `get side` (line 34)
-- `set side` (line 35)
-- `get mode` (line 37)
-- `show` (line 39)
-- `close` (line 39)
-- `toggle` (line 39)
-- `ready` (line 40)
-- `connected` (line 46)
-- `disconnected` (line 49)
-- `attributeChanged` (line 54)
-- `update` (line 56)
-- `#watchScreen` (line 79)
-- `#dismiss` (line 92)
+- `<instance_members_initializer>` (line 21)
 
 </details>
 
 <details>
 <summary><code>src/ui/slider/index.ts</code> — 4 functions</summary>
 
-- `set value` (line 21)
-- `get valueAsNumber` (line 25)
-- `set valueAsNumber` (line 28)
-- `resetValue` (line 48)
+- `set value` (line 22)
+- `get valueAsNumber` (line 28)
+- `set valueAsNumber` (line 29)
+- `resetValue` (line 52)
 
 </details>
 
 <details>
 <summary><code>src/ui/spinner/index.ts</code> — 3 functions</summary>
 
-- `get label` (line 14)
-- `set label` (line 16)
-- `update` (line 17)
+- `get label` (line 16)
+- `set label` (line 17)
+- `update` (line 19)
 
 </details>
 
 <details>
-<summary><code>src/ui/splash/index.ts</code> — 15 functions</summary>
+<summary><code>src/ui/splash/index.ts</code> — 1 function</summary>
 
-- `<instance_members_initializer>` (line 18)
-- `get heading` (line 19)
-- `set heading` (line 19)
-- `get text` (line 23)
-- `set text` (line 24)
-- `get state` (line 24)
-- `set state` (line 26)
-- `get value` (line 27)
-- `setProgress` (line 29)
-- `warn` (line 32)
-- `fail` (line 33)
-- `finish` (line 36)
-- `ready` (line 37)
-- `update` (line 38)
-- `disconnected` (line 54)
+- `<instance_members_initializer>` (line 15)
 
 </details>
 
 <details>
 <summary><code>src/ui/tab/index.ts</code> — 3 functions</summary>
 
-- `set label` (line 16)
-- `set disabled` (line 18)
-- `get selected` (line 19)
+- `set label` (line 17)
+- `set disabled` (line 19)
+- `get selected` (line 20)
 
 </details>
 
 <details>
 <summary><code>src/ui/tag/index.ts</code> — 3 functions</summary>
 
-- `get variant` (line 16)
-- `set variant` (line 18)
-- `set removable` (line 20)
+- `get variant` (line 20)
+- `set variant` (line 21)
+- `set removable` (line 23)
 
 </details>
 
 <details>
 <summary><code>src/ui/textarea/index.ts</code> — 6 functions</summary>
 
-- `get placeholder` (line 17)
-- `set placeholder` (line 20)
-- `set readOnly` (line 22)
-- `set rows` (line 24)
-- `select` (line 31)
-- `resetValue` (line 60)
+- `get placeholder` (line 21)
+- `set placeholder` (line 22)
+- `set readOnly` (line 24)
+- `set rows` (line 26)
+- `select` (line 35)
+- `resetValue` (line 66)
 
 </details>
 
 <details>
 <summary><code>src/ui/toast-region/index.ts</code> — 2 functions</summary>
 
-- `get position` (line 28)
-- `set position` (line 29)
+- `get position` (line 40)
+- `set position` (line 44)
 
 </details>
 
 <details>
 <summary><code>src/ui/toast/index.ts</code> — 10 functions</summary>
 
-- `set level` (line 29)
-- `set heading` (line 31)
-- `attributeChanged` (line 62)
-- `#pause` (line 87)
-- `#resume` (line 93)
-- `(anonymous)` (line 48)
-- `(anonymous)` (line 54)
+- `set level` (line 33)
+- `set heading` (line 35)
+- `(anonymous)` (line 51)
 - `(anonymous)` (line 56)
 - `(anonymous)` (line 57)
 - `(anonymous)` (line 58)
+- `(anonymous)` (line 59)
+- `attributeChanged` (line 65)
+- `#pause` (line 90)
+- `#resume` (line 96)
 
 </details>
 
 <details>
-<summary><code>src/ui/tooltip/index.ts</code> — 16 functions</summary>
+<summary><code>src/ui/tooltip/index.ts</code> — 1 function</summary>
 
-- `<instance_members_initializer>` (line 22)
-- `get placement` (line 24)
-- `set placement` (line 30)
-- `get disabled` (line 32)
-- `set disabled` (line 32)
-- `get target` (line 35)
-- `get visible` (line 38)
-- `get #tip` (line 40)
-- `ready` (line 41)
-- `connected` (line 43)
-- `disconnected` (line 53)
-- `attributeChanged` (line 53)
-- `show` (line 57)
-- `hide` (line 64)
-- `#attach` (line 66)
-- `#detach` (line 88)
+- `<instance_members_initializer>` (line 20)
 
 </details>
 
 <details>
 <summary><code>src/ui/tree-item/index.ts</code> — 17 functions</summary>
 
-- `get label` (line 19)
-- `set label` (line 21)
-- `get value` (line 22)
-- `set value` (line 23)
-- `get expanded` (line 24)
-- `set expanded` (line 24)
-- `get selected` (line 25)
-- `set selected` (line 26)
-- `get disabled` (line 27)
-- `set disabled` (line 28)
-- `get items` (line 30)
-- `get branch` (line 33)
-- `get parentItem` (line 34)
-- `get level` (line 37)
-- `ready` (line 40)
-- `update` (line 49)
-- `attributeChanged` (line 62)
+- `get label` (line 21)
+- `set label` (line 22)
+- `get value` (line 23)
+- `set value` (line 24)
+- `get expanded` (line 25)
+- `set expanded` (line 26)
+- `get selected` (line 27)
+- `set selected` (line 28)
+- `get disabled` (line 29)
+- `set disabled` (line 30)
+- `get items` (line 33)
+- `get branch` (line 35)
+- `get parentItem` (line 37)
+- `get level` (line 42)
+- `ready` (line 48)
+- `update` (line 54)
+- `attributeChanged` (line 66)
 
 </details>
 
 <details>
 <summary><code>src/ui/tree/index.ts</code> — 1 function</summary>
 
-- `<instance_members_initializer>` (line 23)
+- `<instance_members_initializer>` (line 25)
 
 </details>
 
@@ -859,7 +762,6 @@ These files are not run by any unit test (most of them need a real page: the sta
 | File | Area | Lines |
 | --- | --- | --- |
 | `src/app/boot.js` | Application · (root) | 60 |
-| `src/app/chat/composer.js` | Application · chat | 2 |
 | `src/app/chat/head.js` | Application · chat | 51 |
 | `src/app/chat/history-panel.js` | Application · chat | 88 |
 | `src/app/chat/options.js` | Application · chat | 4 |

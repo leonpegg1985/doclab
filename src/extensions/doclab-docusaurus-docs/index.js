@@ -20,7 +20,7 @@ function convertAdmonitions(text) {
 function install(scope, util, ctx) {
   scope.registerProcessor({
     id: "docusaurus", label: "Docusaurus / MDX",
-    description: "For Docusaurus sites and other MDX documentation. Removes import/export lines and JSX wrappers, turns admonitions (:::note) into quotes and tab items into headings.",
+    description: "For Docusaurus sites and other MDX documentation. Removes import/export lines and JSX wrappers, turns admonitions (:::note) into quotes and tab items into headings, and writes type, library, documentation and tags as a yaml properties block at the top.",
     defaultPrefix: "",
     defaultGroup: "Docusaurus docs",
     match: info => (/docusaurus/i.test(info.repo || "") ? 0.9 : /(^|\/)(website\/)?docs(\/|$)/.test(info.path || "") ? 0.3 : 0),
@@ -35,7 +35,13 @@ function install(scope, util, ctx) {
           .replace(/^\s*<[A-Z]\w*(?:\s[^>]*)?\/>\s*$/gm, ""));
         t = convertAdmonitions(t).replace(/\n{3,}/g, "\n\n").trim();
         const fm = ctx.util.parseFrontMatter(ctx.text).data;   // the original front matter: title, sidebar_label, description, slug …
-        return { ...draft, title: String(fm.title || fm.sidebar_label || firstHeading(t) || draft.title), text: t, meta: { description: fm.description, slug: fm.slug } };
+        // the properties block (type, library, documentation …) is written by composePage in doclab-importer; the library is the repository's name
+        const library = ctx.info?.repo ? String(ctx.info.repo).split("/").pop() : ctx.info?.label;
+        return {
+          ...draft, title: String(fm.title || fm.sidebar_label || firstHeading(t) || draft.title), text: t,
+          tags: [...new Set(["docusaurus", ...draft.tags])],
+          meta: { type: "documentation", library, description: fm.description, slug: fm.slug },
+        };
       },
     },
   });

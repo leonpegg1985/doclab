@@ -1,0 +1,18 @@
+{
+  "id": "doclab-baseline-docs",
+  "name": "Web platform Baseline documentation",
+  "version": "1.0.0",
+  "description": "Generates documentation from the web-features data that says which web platform features are ready to use now (Baseline widely available), which are new, and which are not safe yet.",
+  "author": "DocLab",
+  "apiVersion": 1,
+  "main": "index.js",
+  "permissions": [
+    "network"
+  ],
+  "hosts": [
+    "cdn.jsdelivr.net"
+  ],
+  "requires": [
+    "doclab-importer"
+  ]
+}

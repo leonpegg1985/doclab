@@ -2,33 +2,33 @@
 
 # Test report
 
-Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**, 0 failed, 0 skipped. Test time 41.8 s, whole run 215.6 s.
+Run on 2026-12-25 with Node v20.20.2. **395 tests** in 52 files: **395 passed**, 0 failed, 0 skipped. Test time 4.36 s, whole run 193.9 s.
 
 ## By area
 
 | Area | Files | Tests | Passed | Failed | Skipped | Time |
 | --- | --- | --- | --- | --- | --- | --- |
-| Scripts | 3 | 18 | 18 | 0 | 0 | 0.29 s |
-| Application | 20 | 145 | 145 | 0 | 0 | 3.46 s |
-| Extensions | 1 | 7 | 7 | 0 | 0 | 0.06 s |
-| UI library | 24 | 164 | 164 | 0 | 0 | 18.4 s |
-| DOM emulator | 4 | 61 | 61 | 0 | 0 | 19.6 s |
-| **All** | **52** | **395** | **395** | **0** | **0** | **41.8 s** |
+| Scripts | 3 | 18 | 18 | 0 | 0 | 0.02 s |
+| Application | 20 | 145 | 145 | 0 | 0 | 0.21 s |
+| Extensions | 1 | 7 | 7 | 0 | 0 | 0.00 s |
+| UI library | 24 | 164 | 164 | 0 | 0 | 3.04 s |
+| DOM emulator | 4 | 61 | 61 | 0 | 0 | 1.07 s |
+| **All** | **52** | **395** | **395** | **0** | **0** | **4.36 s** |
 
 ## Slowest tests
 
 | Test | File | Time |
 | --- | --- | --- |
-| smoke: the library loads in the emulator and a button renders | `src/ui/testing/smoke.test.ts` | 17487.6 ms |
-| listbox: long lists build only the first rows, and more as the highlight moves down | `src/ui/listbox/listbox.test.ts` | 3565.1 ms |
-| toast-region: show() adds toasts, keeps at most max, and clear() removes them | `src/ui/toast/toast.test.ts` | 875.3 ms |
-| put stores a response as a file under owner/repo and match returns the same bytes | `src/app/llm/model-folder-cache.test.js` | 779.0 ms |
-| a button shows its label, and clicking it clicks | `src/ui/button/button.test.ts` | 769.3 ms |
-| properties: one row per property, with the type detected from the value | `src/ui/properties/properties.test.ts` | 618.7 ms |
-| checkVendored counts files found and ignores HTML fallback pages | `src/app/settings/vendorlibs.test.js` | 601.4 ms |
-| listRepoFiles reads files from the Hub tree API, follows pages, and explains 404 | `src/app/llm/model-download.test.js` | 576.1 ms |
-| toast: it shows heading and message, announces warnings as alerts, and closes with Escape | `src/ui/toast/toast.test.ts` | 570.3 ms |
-| toast-region: an action button runs its callback and closes the toast; messages are plain text | `src/ui/toast/toast.test.ts` | 434.3 ms |
+| smoke: the library loads in the emulator and a button renders | `src/ui/testing/smoke.test.ts` | 921.0 ms |
+| toast-region: show() adds toasts, keeps at most max, and clear() removes them | `src/ui/toast/toast.test.ts` | 812.2 ms |
+| toast: it shows heading and message, announces warnings as alerts, and closes with Escape | `src/ui/toast/toast.test.ts` | 411.0 ms |
+| toast-region: an action button runs its callback and closes the toast; messages are plain text | `src/ui/toast/toast.test.ts` | 405.0 ms |
+| toast: an ok toast is polite and a timeout removes it | `src/ui/toast/toast.test.ts` | 402.5 ms |
+| listbox: long lists build only the first rows, and more as the highlight moves down | `src/ui/listbox/listbox.test.ts` | 135.4 ms |
+| banner: timeout hides it by itself, and the timer stops when it is removed | `src/ui/banner/banner.test.ts` | 127.7 ms |
+| properties: one row per property, with the type detected from the value | `src/ui/properties/properties.test.ts` | 43.9 ms |
+| composer: the options button appears only when there is content for it, opens the pop-up, closes on Escape and returns focus | `src/ui/composer/composer.test.ts` | 32.2 ms |
+| put stores a response as a file under owner/repo and match returns the same bytes | `src/app/llm/model-folder-cache.test.js` | 30.1 ms |
 
 ## All tests
 
@@ -37,15 +37,15 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | classify recognises declarations and members | 40.5 ms |
-| ✅ | parseComment reads the description and the tags | 12.8 ms |
-| ✅ | parseSource finds items, members, the intro and counts exports | 17.3 ms |
-| ✅ | signatureOf shortens a declaration line | 1.4 ms |
-| ✅ | escapeProse keeps tags from disappearing, except in code spans | 2.5 ms |
-| ✅ | splitMarkup takes the leading markup lines apart from the text | 3.6 ms |
-| ✅ | renderPage writes a page with a table of parameters, the example and a link to the source | 16.9 ms |
-| ✅ | buildDocs makes a page per file, an index with coverage numbers and a list of what is missing | 18.8 ms |
-| ✅ | areaOf groups source files | 1.9 ms |
+| ✅ | classify recognises declarations and members | 2.5 ms |
+| ✅ | parseComment reads the description and the tags | 0.8 ms |
+| ✅ | parseSource finds items, members, the intro and counts exports | 2.0 ms |
+| ✅ | signatureOf shortens a declaration line | 0.1 ms |
+| ✅ | escapeProse keeps tags from disappearing, except in code spans | 0.2 ms |
+| ✅ | splitMarkup takes the leading markup lines apart from the text | 0.3 ms |
+| ✅ | renderPage writes a page with a table of parameters, the example and a link to the source | 1.3 ms |
+| ✅ | buildDocs makes a page per file, an index with coverage numbers and a list of what is missing | 1.4 ms |
+| ✅ | areaOf groups source files | 0.2 ms |
 
 </details>
 
@@ -54,11 +54,11 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | testGroup sorts test files into areas | 17.4 ms |
-| ✅ | summarize counts tests and measures only the source files | 95.0 ms |
-| ✅ | renderTests writes the summary, the failures and a table per file | 8.0 ms |
-| ✅ | renderCoverage writes totals, areas, uncovered functions and the files no test loads | 7.5 ms |
-| ✅ | a partial run says so and does not list unloaded files | 2.3 ms |
+| ✅ | testGroup sorts test files into areas | 0.9 ms |
+| ✅ | summarize counts tests and measures only the source files | 8.4 ms |
+| ✅ | renderTests writes the summary, the failures and a table per file | 0.8 ms |
+| ✅ | renderCoverage writes totals, areas, uncovered functions and the files no test loads | 1.5 ms |
+| ✅ | a partial run says so and does not list unloaded files | 0.2 ms |
 
 </details>
 
@@ -67,10 +67,10 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | the cache list always has the page and static files, then the bundle files without duplicates, maps or the worker's own scripts | 23.6 ms |
-| ✅ | injectShell replaces only the SHELL list | 6.9 ms |
-| ✅ | injectShell refuses a service worker without a SHELL list | 4.5 ms |
-| ✅ | the plugin emits sw.js with the bundle's files plus the helper scripts | 12.4 ms |
+| ✅ | the cache list always has the page and static files, then the bundle files without duplicates, maps or the worker's own scripts | 1.6 ms |
+| ✅ | injectShell replaces only the SHELL list | 0.5 ms |
+| ✅ | injectShell refuses a service worker without a SHELL list | 0.5 ms |
+| ✅ | the plugin emits sw.js with the bundle's files plus the helper scripts | 1.4 ms |
 
 </details>
 
@@ -79,18 +79,18 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | titleFrom collapses whitespace, shortens long questions and has a default | 21.7 ms |
-| ✅ | slimSource keeps only safe fields and http(s) links | 10.8 ms |
-| ✅ | chatText is lowercase text of the title and every message | 4.0 ms |
-| ✅ | exportPayload is tagged and embeds a linked project only when it has files | 6.8 ms |
-| ✅ | an exported file imports back to the same chat | 6.5 ms |
-| ✅ | parseImport accepts a bare array or a single chat, and rejects other files | 7.9 ms |
-| ✅ | chats without usable messages are counted as invalid | 2.1 ms |
-| ✅ | sanitizeChat drops unknown roles, assigns an id and builds a title when missing | 2.7 ms |
-| ✅ | mergeImported skips identical chats and imports changed ones as copies | 4.3 ms |
-| ✅ | chatToMarkdown lists messages, sources and project files | 7.2 ms |
-| ✅ | chatToMarkdown switches fences when the code contains backticks | 2.3 ms |
-| ✅ | relTime says Today for recent times and shows a date for older ones | 5.2 ms |
+| ✅ | titleFrom collapses whitespace, shortens long questions and has a default | 1.1 ms |
+| ✅ | slimSource keeps only safe fields and http(s) links | 0.9 ms |
+| ✅ | chatText is lowercase text of the title and every message | 0.2 ms |
+| ✅ | exportPayload is tagged and embeds a linked project only when it has files | 0.7 ms |
+| ✅ | an exported file imports back to the same chat | 0.5 ms |
+| ✅ | parseImport accepts a bare array or a single chat, and rejects other files | 0.6 ms |
+| ✅ | chats without usable messages are counted as invalid | 0.2 ms |
+| ✅ | sanitizeChat drops unknown roles, assigns an id and builds a title when missing | 0.2 ms |
+| ✅ | mergeImported skips identical chats and imports changed ones as copies | 1.1 ms |
+| ✅ | chatToMarkdown lists messages, sources and project files | 0.5 ms |
+| ✅ | chatToMarkdown switches fences when the code contains backticks | 0.2 ms |
+| ✅ | relTime says Today for recent times and shows a date for older ones | 0.3 ms |
 
 </details>
 
@@ -99,10 +99,10 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | util examples | 21.1 ms |
-| ✅ | hooks example | 4.1 ms |
-| ✅ | zip example | 26.0 ms |
-| ✅ | chats examples | 23.1 ms |
+| ✅ | util examples | 1.1 ms |
+| ✅ | hooks example | 0.4 ms |
+| ✅ | zip example | 2.1 ms |
+| ✅ | chats examples | 1.4 ms |
 
 </details>
 
@@ -111,12 +111,12 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | emit calls observers in priority order and ignores return values | 25.6 ms |
-| ✅ | an error in one observer is logged and does not stop the others | 2.4 ms |
-| ✅ | filter passes the value through each handler; undefined keeps it | 4.0 ms |
-| ✅ | filter stops when a handler returns null | 3.9 ms |
-| ✅ | filterSync ignores async handlers with a warning | 3.6 ms |
-| ✅ | off(owner) removes only that owner's handlers; the returned function removes one handler | 2.8 ms |
+| ✅ | emit calls observers in priority order and ignores return values | 1.8 ms |
+| ✅ | an error in one observer is logged and does not stop the others | 0.3 ms |
+| ✅ | filter passes the value through each handler; undefined keeps it | 0.5 ms |
+| ✅ | filter stops when a handler returns null | 0.2 ms |
+| ✅ | filterSync ignores async handlers with a warning | 0.3 ms |
+| ✅ | off(owner) removes only that owner's handlers; the returned function removes one handler | 0.2 ms |
 
 </details>
 
@@ -125,11 +125,11 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | slugify makes short lowercase ids and never returns an empty string | 18.1 ms |
-| ✅ | escTitle escapes angle brackets only | 1.6 ms |
-| ✅ | docLink encodes the page name, including parentheses | 2.3 ms |
-| ✅ | today is an ISO date | 12.0 ms |
-| ✅ | isUrl accepts http(s) links without spaces | 2.2 ms |
+| ✅ | slugify makes short lowercase ids and never returns an empty string | 1.1 ms |
+| ✅ | escTitle escapes angle brackets only | 0.2 ms |
+| ✅ | docLink encodes the page name, including parentheses | 0.2 ms |
+| ✅ | today is an ISO date | 0.5 ms |
+| ✅ | isUrl accepts http(s) links without spaces | 0.2 ms |
 
 </details>
 
@@ -138,12 +138,12 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | writeZip output can be read back with the same names and bytes | 31.0 ms |
-| ✅ | an empty archive has no files | 1.9 ms |
-| ✅ | readZip accepts an ArrayBuffer | 5.8 ms |
-| ✅ | text that is not a zip is rejected with a clear message | 7.3 ms |
-| ✅ | a corrupted central directory is reported, not thrown as a RangeError | 3.2 ms |
-| ✅ | limits on file count and total size are enforced | 4.4 ms |
+| ✅ | writeZip output can be read back with the same names and bytes | 2.4 ms |
+| ✅ | an empty archive has no files | 0.2 ms |
+| ✅ | readZip accepts an ArrayBuffer | 0.2 ms |
+| ✅ | text that is not a zip is rejected with a clear message | 0.7 ms |
+| ✅ | a corrupted central directory is reported, not thrown as a RangeError | 0.3 ms |
+| ✅ | limits on file count and total size are enforced | 0.4 ms |
 
 </details>
 
@@ -152,9 +152,9 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | folder access needs showDirectoryPicker in a secure context | 16.9 ms |
-| ✅ | permission helpers return the browser's answer, or denied when it throws | 6.2 ms |
-| ✅ | pickFolder asks for a writable folder and treats closing the picker as no choice | 6.8 ms |
+| ✅ | folder access needs showDirectoryPicker in a secure context | 1.0 ms |
+| ✅ | permission helpers return the browser's answer, or denied when it throws | 0.5 ms |
+| ✅ | pickFolder asks for a writable folder and treats closing the picker as no choice | 0.8 ms |
 
 </details>
 
@@ -163,26 +163,26 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | page names become safe relative file paths | 23.9 ms |
-| ✅ | safeSegment handles reserved Windows names, trailing dots and very long names | 3.6 ms |
-| ✅ | pages are written as Markdown files and read back with their text | 30.4 ms |
-| ✅ | loading right after a save returns the page under the name it was saved with, before docs.json is on disk | 7.8 ms |
-| ✅ | pages that need a different file name still load under their own name | 4.5 ms |
-| ✅ | extra fields live in .doclab/docs.json, not in the Markdown file | 5.3 ms |
-| ✅ | a version stamp from an import is kept only while the file is unchanged | 5.6 ms |
-| ✅ | docs.json is only needed for names that differ from their file path | 5.8 ms |
-| ✅ | files added outside the app are loaded under their path, and hidden and ignored folders are skipped | 3.7 ms |
-| ✅ | two names that need the same file name get different files | 9.1 ms |
-| ✅ | a name and the same name with .md want the same file, so one of them gets another file | 5.1 ms |
-| ✅ | saving an existing page overwrites its file | 5.3 ms |
-| ✅ | removing pages deletes their files and the folders that become empty | 8.2 ms |
-| ✅ | removing a page also forgets its extra fields | 3.5 ms |
-| ✅ | a second load reads only the files that changed | 14.7 ms |
-| ✅ | hasChanges notices added, removed and edited files without reading them | 4.6 ms |
-| ✅ | a page written by the app is not reported as an outside change | 2.5 ms |
-| ✅ | a damaged docs.json is ignored: the pages still load | 2.5 ms |
-| ✅ | load reports progress and returns an empty list for an empty folder | 10.5 ms |
-| ✅ | a page without a name or text is rejected | 5.5 ms |
+| ✅ | page names become safe relative file paths | 1.4 ms |
+| ✅ | safeSegment handles reserved Windows names, trailing dots and very long names | 0.3 ms |
+| ✅ | pages are written as Markdown files and read back with their text | 3.5 ms |
+| ✅ | loading right after a save returns the page under the name it was saved with, before docs.json is on disk | 2.0 ms |
+| ✅ | pages that need a different file name still load under their own name | 0.6 ms |
+| ✅ | extra fields live in .doclab/docs.json, not in the Markdown file | 0.7 ms |
+| ✅ | a version stamp from an import is kept only while the file is unchanged | 0.8 ms |
+| ✅ | docs.json is only needed for names that differ from their file path | 0.7 ms |
+| ✅ | files added outside the app are loaded under their path, and hidden and ignored folders are skipped | 0.6 ms |
+| ✅ | two names that need the same file name get different files | 3.4 ms |
+| ✅ | a name and the same name with .md want the same file, so one of them gets another file | 3.3 ms |
+| ✅ | saving an existing page overwrites its file | 0.5 ms |
+| ✅ | removing pages deletes their files and the folders that become empty | 0.7 ms |
+| ✅ | removing a page also forgets its extra fields | 0.4 ms |
+| ✅ | a second load reads only the files that changed | 0.6 ms |
+| ✅ | hasChanges notices added, removed and edited files without reading them | 0.8 ms |
+| ✅ | a page written by the app is not reported as an outside change | 0.3 ms |
+| ✅ | a damaged docs.json is ignored: the pages still load | 0.3 ms |
+| ✅ | load reports progress and returns an empty list for an empty folder | 9.9 ms |
+| ✅ | a page without a name or text is rejected | 0.6 ms |
 
 </details>
 
@@ -191,12 +191,12 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | tok lowercases and keeps words of two or more characters | 28.1 ms |
-| ✅ | hashStr is stable and includes the length | 4.5 ms |
-| ✅ | docVer caches the hash on the document | 1.7 ms |
-| ✅ | chunk splits at headings and records offsets that slice back to the section | 7.1 ms |
-| ✅ | chunk splits very long sections and skips blank ones | 17.2 ms |
-| ✅ | INDEX_VERSION is a positive integer (bump it whenever tok or chunk change) | 1.6 ms |
+| ✅ | tok lowercases and keeps words of two or more characters | 2.3 ms |
+| ✅ | hashStr is stable and includes the length | 0.5 ms |
+| ✅ | docVer caches the hash on the document | 0.3 ms |
+| ✅ | chunk splits at headings and records offsets that slice back to the section | 0.6 ms |
+| ✅ | chunk splits very long sections and skips blank ones | 0.4 ms |
+| ✅ | INDEX_VERSION is a positive integer (bump it whenever tok or chunk change) | 0.1 ms |
 
 </details>
 
@@ -205,13 +205,13 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | normTerm lowercases and trims | 20.6 ms |
-| ✅ | extractDoc reads the title, headings, tags and wiki links of a page | 43.5 ms |
-| ✅ | assemble links pages and finds concepts shared between them | 24.9 ms |
-| ✅ | rank puts the page a question is about first and leaves unrelated pages out | 19.8 ms |
-| ✅ | findNodes matches pages and concepts by name | 7.7 ms |
-| ✅ | contextNote summarises related pages for the prompt and stays short | 19.8 ms |
-| ✅ | assemble reports progress through the tick callback | 6.3 ms |
+| ✅ | normTerm lowercases and trims | 1.4 ms |
+| ✅ | extractDoc reads the title, headings, tags and wiki links of a page | 3.9 ms |
+| ✅ | assemble links pages and finds concepts shared between them | 2.1 ms |
+| ✅ | rank puts the page a question is about first and leaves unrelated pages out | 2.4 ms |
+| ✅ | findNodes matches pages and concepts by name | 0.7 ms |
+| ✅ | contextNote summarises related pages for the prompt and stays short | 1.6 ms |
+| ✅ | assemble reports progress through the tick callback | 0.5 ms |
 
 </details>
 
@@ -220,12 +220,12 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | parseDoc reads YAML front matter and returns the body | 40.0 ms |
-| ✅ | a page without properties has no metadata and an unchanged body | 3.2 ms |
-| ✅ | composeDoc writes front matter that parseDoc reads back | 20.7 ms |
-| ✅ | composeDoc with no properties returns just the body | 1.4 ms |
-| ✅ | listOf accepts arrays and comma separated strings | 5.1 ms |
-| ✅ | tagsOf returns the tags property as a list | 4.2 ms |
+| ✅ | parseDoc reads YAML front matter and returns the body | 3.3 ms |
+| ✅ | a page without properties has no metadata and an unchanged body | 0.3 ms |
+| ✅ | composeDoc writes front matter that parseDoc reads back | 1.0 ms |
+| ✅ | composeDoc with no properties returns just the body | 0.2 ms |
+| ✅ | listOf accepts arrays and comma separated strings | 0.3 ms |
+| ✅ | tagsOf returns the tags property as a list | 0.2 ms |
 
 </details>
 
@@ -234,15 +234,15 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | a complete manifest is accepted and normalised | 36.0 ms |
-| ✅ | each rule gives a specific message | 9.8 ms |
-| ✅ | a styles-only extension is allowed | 2.2 ms |
-| ✅ | every permission has a description for the install prompt | 3.6 ms |
-| ✅ | hook names map to the permission they need | 3.3 ms |
-| ✅ | event names that merely start with 'doc' need docs.read, so extensions use the ext: prefix for their own events | 1.5 ms |
-| ✅ | file names are checked and served with the right type | 2.8 ms |
-| ✅ | normalizePackage accepts one wrapping folder and keeps paths relative to it | 6.3 ms |
-| ✅ | normalizePackage rejects a missing or broken manifest and unsafe names | 7.1 ms |
+| ✅ | a complete manifest is accepted and normalised | 2.1 ms |
+| ✅ | each rule gives a specific message | 0.6 ms |
+| ✅ | a styles-only extension is allowed | 0.2 ms |
+| ✅ | every permission has a description for the install prompt | 0.2 ms |
+| ✅ | hook names map to the permission they need | 0.2 ms |
+| ✅ | event names that merely start with 'doc' need docs.read, so extensions use the ext: prefix for their own events | 0.1 ms |
+| ✅ | file names are checked and served with the right type | 0.2 ms |
+| ✅ | normalizePackage accepts one wrapping folder and keeps paths relative to it | 0.5 ms |
+| ✅ | normalizePackage rejects a missing or broken manifest and unsafe names | 0.6 ms |
 
 </details>
 
@@ -251,8 +251,8 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | fmt picks KB, MB or GB | 17.3 ms |
-| ✅ | fmtT shows seconds, minutes or a dash when unknown | 1.6 ms |
+| ✅ | fmt picks KB, MB or GB | 1.0 ms |
+| ✅ | fmtT shows seconds, minutes or a dash when unknown | 0.2 ms |
 
 </details>
 
@@ -261,10 +261,10 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | the base folder is resolved against the page and always ends in a slash | 16.3 ms |
-| ✅ | Hugging Face file URLs give the repository and the file path | 10.5 ms |
-| ✅ | crc32Update is incremental | 3.8 ms |
-| ✅ | fmtSize | 1.7 ms |
+| ✅ | the base folder is resolved against the page and always ends in a slash | 0.9 ms |
+| ✅ | Hugging Face file URLs give the repository and the file path | 1.0 ms |
+| ✅ | crc32Update is incremental | 0.2 ms |
+| ✅ | fmtSize | 0.2 ms |
 
 </details>
 
@@ -273,16 +273,16 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | precisionOf reads the precision from an ONNX file name, data files included | 21.3 ms |
-| ✅ | groupFiles separates what every precision needs from the precision-specific files | 12.5 ms |
-| ✅ | planDownload takes the shared files plus the chosen precisions | 4.0 ms |
-| ✅ | the Precision setting decides what is ticked by default | 1.7 ms |
-| ✅ | listRepoFiles reads files from the Hub tree API, follows pages, and explains 404 | 576.1 ms |
-| ✅ | downloadFiles writes every file under owner/repo and reports progress | 79.1 ms |
-| ✅ | files that are already complete are skipped, a wrong size is downloaded again | 12.7 ms |
-| ✅ | a download that ends early is an error and leaves no file | 24.8 ms |
-| ✅ | an HTTP error names the file; cancelling stops before the next file | 13.3 ms |
-| ✅ | file names with spaces or unusual characters are encoded in the URL | 6.6 ms |
+| ✅ | precisionOf reads the precision from an ONNX file name, data files included | 1.2 ms |
+| ✅ | groupFiles separates what every precision needs from the precision-specific files | 1.2 ms |
+| ✅ | planDownload takes the shared files plus the chosen precisions | 0.3 ms |
+| ✅ | the Precision setting decides what is ticked by default | 0.2 ms |
+| ✅ | listRepoFiles reads files from the Hub tree API, follows pages, and explains 404 | 27.4 ms |
+| ✅ | downloadFiles writes every file under owner/repo and reports progress | 6.8 ms |
+| ✅ | files that are already complete are skipped, a wrong size is downloaded again | 1.4 ms |
+| ✅ | a download that ends early is an error and leaves no file | 1.3 ms |
+| ✅ | an HTTP error names the file; cancelling stops before the next file | 1.0 ms |
+| ✅ | file names with spaces or unusual characters are encoded in the URL | 0.6 ms |
 
 </details>
 
@@ -291,16 +291,16 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | locate maps a Hugging Face file URL to folder segments, and ignores anything else | 30.5 ms |
-| ✅ | put stores a response as a file under owner/repo and match returns the same bytes | 779.0 ms |
-| ✅ | match returns undefined for a missing file, a missing folder or a URL that is not a model file | 15.2 ms |
-| ✅ | put ignores URLs that are not model files | 3.1 ms |
-| ✅ | put reports progress while streaming | 26.8 ms |
-| ✅ | a body that is shorter than content-length leaves no file behind, not even an empty one | 42.9 ms |
-| ✅ | an empty file in the folder counts as missing | 16.7 ms |
-| ✅ | a body that fails halfway leaves the old file untouched | 12.4 ms |
-| ✅ | writeFileFromStream stops when the signal is aborted and keeps no file | 9.8 ms |
-| ✅ | sizeInFolder, folderHasModel and listModelFolder describe what is stored | 28.7 ms |
+| ✅ | locate maps a Hugging Face file URL to folder segments, and ignores anything else | 2.0 ms |
+| ✅ | put stores a response as a file under owner/repo and match returns the same bytes | 30.1 ms |
+| ✅ | match returns undefined for a missing file, a missing folder or a URL that is not a model file | 0.9 ms |
+| ✅ | put ignores URLs that are not model files | 0.3 ms |
+| ✅ | put reports progress while streaming | 1.2 ms |
+| ✅ | a body that is shorter than content-length leaves no file behind, not even an empty one | 1.5 ms |
+| ✅ | an empty file in the folder counts as missing | 0.5 ms |
+| ✅ | a body that fails halfway leaves the old file untouched | 1.2 ms |
+| ✅ | writeFileFromStream stops when the signal is aborted and keeps no file | 0.6 ms |
+| ✅ | sizeInFolder, folderHasModel and listModelFolder describe what is stored | 2.7 ms |
 
 </details>
 
@@ -309,14 +309,14 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | the default list is valid and its Instruct/Thinking models point at each other | 18.9 ms |
-| ✅ | cleanModel trims, coerces and drops an empty pair | 8.1 ms |
-| ✅ | validateModels reports one list of problems per model | 3.0 ms |
-| ✅ | an empty list counts as an error | 1.6 ms |
-| ✅ | moveItem swaps neighbours and ignores moves off either end | 2.0 ms |
-| ✅ | parseModelsJson accepts an array or { models } and drops entries that are not objects | 7.3 ms |
-| ✅ | serializeModels output parses back to the same list | 2.3 ms |
-| ✅ | isOldDefault recognises only the previous built-in list | 2.1 ms |
+| ✅ | the default list is valid and its Instruct/Thinking models point at each other | 1.2 ms |
+| ✅ | cleanModel trims, coerces and drops an empty pair | 0.8 ms |
+| ✅ | validateModels reports one list of problems per model | 0.2 ms |
+| ✅ | an empty list counts as an error | 0.1 ms |
+| ✅ | moveItem swaps neighbours and ignores moves off either end | 0.2 ms |
+| ✅ | parseModelsJson accepts an array or { models } and drops entries that are not objects | 0.7 ms |
+| ✅ | serializeModels output parses back to the same list | 0.2 ms |
+| ✅ | isOldDefault recognises only the previous built-in list | 0.2 ms |
 
 </details>
 
@@ -325,15 +325,15 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | safePath accepts relative paths and rejects traversal | 18.5 ms |
-| ✅ | pathLike rejects version numbers, links and abbreviations | 4.5 ms |
-| ✅ | language and extension lookups | 2.4 ms |
-| ✅ | extractFiles reads file names from a comment line or the fence info string | 19.8 ms |
-| ✅ | code blocks without a file name are not turned into files | 3.8 ms |
-| ✅ | scanMessages numbers the message each file came from | 3.6 ms |
-| ✅ | a new project applies entries, then recognises them as unchanged | 5.0 ms |
-| ✅ | a changed file is reported as changed and keeps its earlier version | 2.6 ms |
-| ✅ | project zip and export list every file | 4.9 ms |
+| ✅ | safePath accepts relative paths and rejects traversal | 1.2 ms |
+| ✅ | pathLike rejects version numbers, links and abbreviations | 0.4 ms |
+| ✅ | language and extension lookups | 0.3 ms |
+| ✅ | extractFiles reads file names from a comment line or the fence info string | 2.1 ms |
+| ✅ | code blocks without a file name are not turned into files | 0.5 ms |
+| ✅ | scanMessages numbers the message each file came from | 0.3 ms |
+| ✅ | a new project applies entries, then recognises them as unchanged | 0.4 ms |
+| ✅ | a changed file is reported as changed and keeps its earlier version | 0.3 ms |
+| ✅ | project zip and export list every file | 0.3 ms |
 
 </details>
 
@@ -342,15 +342,15 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | fmtSize shows bytes, KB and MB | 16.4 ms |
-| ✅ | buildTrie counts the records below each node | 9.2 ms |
-| ✅ | childrenOf lists folders before files, then by natural order | 8.6 ms |
-| ✅ | descendants returns every record below a node | 2.3 ms |
-| ✅ | markMatches flags nodes whose name matches and their ancestors | 3.5 ms |
-| ✅ | segsOfKey and cacheSegs split keys and URLs into tree levels | 6.5 ms |
-| ✅ | previewJson pretty-prints and truncates; estimateBytes sizes values | 4.4 ms |
-| ✅ | hexDump shows offsets, hex and printable characters | 2.5 ms |
-| ✅ | isTextual decides by content type or file name | 5.0 ms |
+| ✅ | fmtSize shows bytes, KB and MB | 1.1 ms |
+| ✅ | buildTrie counts the records below each node | 0.9 ms |
+| ✅ | childrenOf lists folders before files, then by natural order | 0.3 ms |
+| ✅ | descendants returns every record below a node | 0.2 ms |
+| ✅ | markMatches flags nodes whose name matches and their ancestors | 0.3 ms |
+| ✅ | segsOfKey and cacheSegs split keys and URLs into tree levels | 0.4 ms |
+| ✅ | previewJson pretty-prints and truncates; estimateBytes sizes values | 0.5 ms |
+| ✅ | hexDump shows offsets, hex and printable characters | 0.2 ms |
+| ✅ | isTextual decides by content type or file name | 0.5 ms |
 
 </details>
 
@@ -359,11 +359,11 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | fmtBytes picks a sensible unit and handles bad input | 15.9 ms |
-| ✅ | classify sorts cached URLs into app, libs, models, extensions and other | 11.2 ms |
-| ✅ | summarize totals bytes per group and counts entries of unknown size | 5.7 ms |
-| ✅ | cacheVersion finds the newest app cache | 3.2 ms |
-| ✅ | preference keys do not include data stores | 2.0 ms |
+| ✅ | fmtBytes picks a sensible unit and handles bad input | 1.0 ms |
+| ✅ | classify sorts cached URLs into app, libs, models, extensions and other | 1.1 ms |
+| ✅ | summarize totals bytes per group and counts entries of unknown size | 0.5 ms |
+| ✅ | cacheVersion finds the newest app cache | 0.3 ms |
+| ✅ | preference keys do not include data stores | 0.2 ms |
 
 </details>
 
@@ -372,10 +372,10 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | a cached library URL maps to its vendor/ path | 15.7 ms |
-| ✅ | crc32 matches the standard value | 3.6 ms |
-| ✅ | zipStore makes an archive that the zip reader opens | 30.4 ms |
-| ✅ | checkVendored counts files found and ignores HTML fallback pages | 601.4 ms |
+| ✅ | a cached library URL maps to its vendor/ path | 1.0 ms |
+| ✅ | crc32 matches the standard value | 0.3 ms |
+| ✅ | zipStore makes an archive that the zip reader opens | 2.2 ms |
+| ✅ | checkVendored counts files found and ignores HTML fallback pages | 23.4 ms |
 
 </details>
 
@@ -384,13 +384,13 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | macros that name an API become inline code | 29.8 ms |
-| ✅ | status macros and unknown macros | 1.5 ms |
-| ✅ | cleanMdnBody rewrites macros and callouts but leaves code blocks alone | 10.3 ms |
-| ✅ | links to other MDN pages point at the library; other site links point at the live site | 1.7 ms |
-| ✅ | mdnFrontMatter reads the title, slug and page type | 12.8 ms |
-| ✅ | mdnPageText adds a heading, escapes the title and ends with the source line | 2.2 ms |
-| ✅ | every section is a folder name that can be appended to files/en-us/ | 3.2 ms |
+| ✅ | macros that name an API become inline code | 1.1 ms |
+| ✅ | status macros and unknown macros | 0.2 ms |
+| ✅ | cleanMdnBody rewrites macros and callouts but leaves code blocks alone | 0.9 ms |
+| ✅ | links to other MDN pages point at the library; other site links point at the live site | 0.2 ms |
+| ✅ | mdnFrontMatter reads the title, slug and page type | 1.3 ms |
+| ✅ | mdnPageText adds a heading, escapes the title and ends with the source line | 0.2 ms |
+| ✅ | every section is a folder name that can be appended to files/en-us/ | 0.2 ms |
 
 </details>
 
@@ -399,9 +399,9 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | banner: level, heading and message are shown, and the alert role follows the level | 272.6 ms |
-| ✅ | banner: dismissible shows a close button that hides it and sends dl-dismiss | 43.6 ms |
-| ✅ | banner: timeout hides it by itself, and the timer stops when it is removed | 198.9 ms |
+| ✅ | banner: level, heading and message are shown, and the alert role follows the level | 8.7 ms |
+| ✅ | banner: dismissible shows a close button that hides it and sends dl-dismiss | 2.2 ms |
+| ✅ | banner: timeout hides it by itself, and the timer stops when it is removed | 127.7 ms |
 
 </details>
 
@@ -410,12 +410,12 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | a button shows its label, and clicking it clicks | 769.3 ms |
-| ✅ | disabled blocks clicks that reach listeners on the element | 46.0 ms |
-| ✅ | the disabled property and attribute stay together; type is normalised | 29.9 ms |
-| ✅ | a submit button submits the form around it, a reset button resets it | 186.4 ms |
-| ✅ | the keyboard activates the inner button (Enter and Space) | 13.2 ms |
-| ✅ | focus() on the element focuses the inner button (delegatesFocus) | 18.9 ms |
+| ✅ | a button shows its label, and clicking it clicks | 6.5 ms |
+| ✅ | disabled blocks clicks that reach listeners on the element | 1.3 ms |
+| ✅ | the disabled property and attribute stay together; type is normalised | 0.7 ms |
+| ✅ | a submit button submits the form around it, a reset button resets it | 4.2 ms |
+| ✅ | the keyboard activates the inner button (Enter and Space) | 1.0 ms |
+| ✅ | focus() on the element focuses the inner button (delegatesFocus) | 1.4 ms |
 
 </details>
 
@@ -424,12 +424,12 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | code-block: the element's text is the code, shown exactly and never as HTML | 225.5 ms |
-| ✅ | code-block: the code property can be set again and again (streaming) | 29.2 ms |
-| ✅ | code-block: known languages are coloured with token spans, no-highlight keeps plain text | 32.3 ms |
-| ✅ | code-block: copy puts the code on the clipboard, shows a check, and sends dl-copy | 88.4 ms |
-| ✅ | code-block: a refused clipboard gives dl-copy with ok false and no check | 162.8 ms |
-| ✅ | code-block: no-copy hides the button and, with no label, the whole bar | 27.5 ms |
+| ✅ | code-block: the element's text is the code, shown exactly and never as HTML | 10.0 ms |
+| ✅ | code-block: the code property can be set again and again (streaming) | 2.6 ms |
+| ✅ | code-block: known languages are coloured with token spans, no-highlight keeps plain text | 2.9 ms |
+| ✅ | code-block: copy puts the code on the clipboard, shows a check, and sends dl-copy | 5.7 ms |
+| ✅ | code-block: a refused clipboard gives dl-copy with ok false and no check | 11.1 ms |
+| ✅ | code-block: no-copy hides the button and, with no label, the whole bar | 2.3 ms |
 
 </details>
 
@@ -438,14 +438,14 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | unknown languages are not coloured | 32.2 ms |
-| ✅ | JavaScript | 24.5 ms |
-| ✅ | words that merely contain a keyword are not keywords | 2.5 ms |
-| ✅ | strings can hold escaped quotes and stop at the line end | 2.8 ms |
-| ✅ | Python, JSON, shell, CSS, SQL and C | 9.0 ms |
-| ✅ | HTML tags, attributes, strings and comments | 8.6 ms |
-| ✅ | colouring never changes the text | 9.0 ms |
-| ✅ | toLines splits tokens at line breaks and keeps a token's type on every line | 5.0 ms |
+| ✅ | unknown languages are not coloured | 1.4 ms |
+| ✅ | JavaScript | 1.7 ms |
+| ✅ | words that merely contain a keyword are not keywords | 0.2 ms |
+| ✅ | strings can hold escaped quotes and stop at the line end | 0.2 ms |
+| ✅ | Python, JSON, shell, CSS, SQL and C | 1.5 ms |
+| ✅ | HTML tags, attributes, strings and comments | 0.6 ms |
+| ✅ | colouring never changes the text | 0.4 ms |
+| ✅ | toLines splits tokens at line breaks and keeps a token's type on every line | 0.3 ms |
 
 </details>
 
@@ -454,16 +454,16 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | composer: the Send button sends dl-send with the text and clears the box | 274.4 ms |
-| ✅ | composer: Enter sends, Shift+Enter does not, empty or blank text is never sent | 50.2 ms |
-| ✅ | composer: a listener that cancels dl-send keeps the text | 46.6 ms |
-| ✅ | composer: on a touch screen Enter adds a line; the Send button still sends | 31.8 ms |
-| ✅ | composer: busy swaps Send for Stop, locks the field, and Stop sends dl-stop | 42.8 ms |
-| ✅ | composer: while busy nothing is sent | 39.8 ms |
-| ✅ | composer: the options button appears only when there is content for it, opens the pop-up, closes on Escape and returns focus | 225.9 ms |
-| ✅ | composer: a click elsewhere closes the options | 66.8 ms |
-| ✅ | composer: focus() goes to the text field even when the options button was focused last | 127.2 ms |
-| ✅ | composer: value, placeholder and clear() | 43.8 ms |
+| ✅ | composer: the Send button sends dl-send with the text and clears the box | 15.8 ms |
+| ✅ | composer: Enter sends, Shift+Enter does not, empty or blank text is never sent | 3.7 ms |
+| ✅ | composer: a listener that cancels dl-send keeps the text | 2.7 ms |
+| ✅ | composer: on a touch screen Enter adds a line; the Send button still sends | 4.1 ms |
+| ✅ | composer: busy swaps Send for Stop, locks the field, and Stop sends dl-stop | 3.5 ms |
+| ✅ | composer: while busy nothing is sent | 2.9 ms |
+| ✅ | composer: the options button appears only when there is content for it, opens the pop-up, closes on Escape and returns focus | 32.2 ms |
+| ✅ | composer: a click elsewhere closes the options | 5.8 ms |
+| ✅ | composer: focus() goes to the text field even when the options button was focused last | 7.9 ms |
+| ✅ | composer: value, placeholder and clear() | 2.6 ms |
 
 </details>
 
@@ -472,11 +472,11 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | dialog: show opens it modally with its heading; Escape and close() close it with dl-close and a return value | 292.3 ms |
-| ✅ | dialog: the open attribute opens it, and it returns focus to what had it | 48.2 ms |
-| ✅ | panel: open shows it with a heading and a close button; closing sends dl-before-close then dl-close | 167.9 ms |
-| ✅ | panel: dl-before-close can be cancelled; persistent ignores Escape; close() in code does not ask | 155.4 ms |
-| ✅ | panel: toggle(), and closable=false hides the close button | 41.9 ms |
+| ✅ | dialog: show opens it modally with its heading; Escape and close() close it with dl-close and a return value | 23.5 ms |
+| ✅ | dialog: the open attribute opens it, and it returns focus to what had it | 8.1 ms |
+| ✅ | panel: open shows it with a heading and a close button; closing sends dl-before-close then dl-close | 12.0 ms |
+| ✅ | panel: dl-before-close can be cancelled; persistent ignores Escape; close() in code does not ask | 20.6 ms |
+| ✅ | panel: toggle(), and closable=false hides the close button | 8.8 ms |
 
 </details>
 
@@ -485,13 +485,13 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | lifecycle: ready once, then update, then connected; again on every connect without ready | 116.2 ms |
-| ✅ | an observed attribute change updates; an unobserved one does not | 10.0 ms |
-| ✅ | the template is rendered into the shadow root with the styles adopted before it | 18.9 ms |
-| ✅ | attribute helpers: bool, str, num and their setters | 10.0 ms |
-| ✅ | emit sends a bubbling, composed CustomEvent and reports preventDefault | 11.8 ms |
-| ✅ | signal is aborted when the element leaves the page, so document listeners go away | 10.4 ms |
-| ✅ | define is harmless when called again | 118.9 ms |
+| ✅ | lifecycle: ready once, then update, then connected; again on every connect without ready | 6.3 ms |
+| ✅ | an observed attribute change updates; an unobserved one does not | 0.8 ms |
+| ✅ | the template is rendered into the shadow root with the styles adopted before it | 1.3 ms |
+| ✅ | attribute helpers: bool, str, num and their setters | 0.7 ms |
+| ✅ | emit sends a bubbling, composed CustomEvent and reports preventDefault | 0.8 ms |
+| ✅ | signal is aborted when the element leaves the page, so document listeners go away | 0.6 ms |
+| ✅ | define is harmless when called again | 9.0 ms |
 
 </details>
 
@@ -500,19 +500,19 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | arrow keys move one item and wrap round the ends | 33.0 ms |
-| ✅ | without wrap the ends stop the movement | 4.5 ms |
-| ✅ | the orientation decides which arrows are used | 4.6 ms |
-| ✅ | disabled items are skipped, also across the wrap | 18.7 ms |
-| ✅ | when everything else is disabled the focus stays | 4.1 ms |
-| ✅ | Home and End | 1.9 ms |
-| ✅ | with nothing current, Down goes to the first and Up to the last | 2.5 ms |
-| ✅ | Page keys jump by the page size, only when asked for | 3.5 ms |
-| ✅ | other keys are left alone, and an empty list does not move | 3.2 ms |
-| ✅ | isPrintable tells typed characters from shortcuts | 3.4 ms |
-| ✅ | type-ahead finds the next label that starts with the typed letters | 4.6 ms |
-| ✅ | type-ahead: the same letter again cycles, different letters make a prefix | 3.8 ms |
-| ✅ | type-ahead forgets what was typed after the timeout, and reset() forgets at once | 18.6 ms |
+| ✅ | arrow keys move one item and wrap round the ends | 1.1 ms |
+| ✅ | without wrap the ends stop the movement | 0.2 ms |
+| ✅ | the orientation decides which arrows are used | 0.2 ms |
+| ✅ | disabled items are skipped, also across the wrap | 9.0 ms |
+| ✅ | when everything else is disabled the focus stays | 0.2 ms |
+| ✅ | Home and End | 0.1 ms |
+| ✅ | with nothing current, Down goes to the first and Up to the last | 0.1 ms |
+| ✅ | Page keys jump by the page size, only when asked for | 0.2 ms |
+| ✅ | other keys are left alone, and an empty list does not move | 0.1 ms |
+| ✅ | isPrintable tells typed characters from shortcuts | 0.2 ms |
+| ✅ | type-ahead finds the next label that starts with the typed letters | 0.3 ms |
+| ✅ | type-ahead: the same letter again cycles, different letters make a prefix | 0.1 ms |
+| ✅ | type-ahead forgets what was typed after the timeout, and reset() forgets at once | 0.1 ms |
 
 </details>
 
@@ -521,14 +521,14 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | below the anchor, centred, by default | 36.3 ms |
-| ✅ | above, to the left and to the right | 2.3 ms |
-| ✅ | alignment along the side | 2.8 ms |
-| ✅ | gap and margin are options | 2.0 ms |
-| ✅ | flips to the other side when the preferred one has no room but the other has | 3.8 ms |
-| ✅ | does not flip when it is switched off, or when the other side has no room either | 3.0 ms |
-| ✅ | stays inside the window along the other axis | 1.7 ms |
-| ✅ | a popup larger than the window sits at the margin | 1.8 ms |
+| ✅ | below the anchor, centred, by default | 2.3 ms |
+| ✅ | above, to the left and to the right | 0.3 ms |
+| ✅ | alignment along the side | 0.3 ms |
+| ✅ | gap and margin are options | 0.2 ms |
+| ✅ | flips to the other side when the preferred one has no room but the other has | 0.2 ms |
+| ✅ | does not flip when it is switched off, or when the other side has no room either | 0.2 ms |
+| ✅ | stays inside the window along the other axis | 0.2 ms |
+| ✅ | a popup larger than the window sits at the margin | 0.1 ms |
 
 </details>
 
@@ -537,27 +537,27 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | dl-input: value, the value attribute as default, and form submission | 243.3 ms |
-| ✅ | dl-input: typing sends input events out of the shadow DOM and change is sent again by the element | 26.4 ms |
-| ✅ | dl-input: form reset goes back to the value attribute | 21.6 ms |
-| ✅ | dl-input: required reports valueMissing through the element and blocks the form | 36.2 ms |
-| ✅ | dl-input: pattern and type validity come from the native control | 18.5 ms |
-| ✅ | dl-input: a disabled fieldset disables it and keeps it out of the form data; enabling returns it | 24.7 ms |
-| ✅ | dl-input: a label for it names the native control and a click on the label focuses it | 26.0 ms |
-| ✅ | dl-input: clearable shows a clear button only while there is text, and clears with events | 21.1 ms |
-| ✅ | dl-input: Enter submits the form it is in | 19.0 ms |
-| ✅ | dl-input: suggestions become a datalist inside its shadow DOM | 27.8 ms |
-| ✅ | dl-input: the value set from code before it is on the page is kept | 13.0 ms |
-| ✅ | dl-textarea: value, rows, Enter submit mode, and form data | 43.1 ms |
-| ✅ | dl-textarea: autogrow sets the height from the content, up to max-rows | 29.4 ms |
-| ✅ | dl-checkbox: checked is the state, the attribute the default; form value, reset, events | 42.5 ms |
-| ✅ | dl-checkbox: required until checked, and the label text is its name | 11.2 ms |
-| ✅ | dl-checkbox: a click on its text toggles it | 13.6 ms |
-| ✅ | dl-switch behaves as a checkbox that announces itself as a switch | 15.4 ms |
-| ✅ | dl-slider: min, max, step, value, show-value, unit and events | 30.6 ms |
-| ✅ | dl-slider: keys move it by a step, Home and End go to the ends | 47.4 ms |
-| ✅ | dl-select: options are copied in, value and selected attribute, groups, change events and form data | 425.9 ms |
-| ✅ | dl-select: options added later appear in the native select | 169.1 ms |
+| ✅ | dl-input: value, the value attribute as default, and form submission | 9.4 ms |
+| ✅ | dl-input: typing sends input events out of the shadow DOM and change is sent again by the element | 1.7 ms |
+| ✅ | dl-input: form reset goes back to the value attribute | 1.4 ms |
+| ✅ | dl-input: required reports valueMissing through the element and blocks the form | 2.3 ms |
+| ✅ | dl-input: pattern and type validity come from the native control | 1.4 ms |
+| ✅ | dl-input: a disabled fieldset disables it and keeps it out of the form data; enabling returns it | 1.6 ms |
+| ✅ | dl-input: a label for it names the native control and a click on the label focuses it | 1.9 ms |
+| ✅ | dl-input: clearable shows a clear button only while there is text, and clears with events | 1.6 ms |
+| ✅ | dl-input: Enter submits the form it is in | 1.3 ms |
+| ✅ | dl-input: suggestions become a datalist inside its shadow DOM | 2.0 ms |
+| ✅ | dl-input: the value set from code before it is on the page is kept | 0.8 ms |
+| ✅ | dl-textarea: value, rows, Enter submit mode, and form data | 2.6 ms |
+| ✅ | dl-textarea: autogrow sets the height from the content, up to max-rows | 1.5 ms |
+| ✅ | dl-checkbox: checked is the state, the attribute the default; form value, reset, events | 3.2 ms |
+| ✅ | dl-checkbox: required until checked, and the label text is its name | 1.0 ms |
+| ✅ | dl-checkbox: a click on its text toggles it | 1.5 ms |
+| ✅ | dl-switch behaves as a checkbox that announces itself as a switch | 2.5 ms |
+| ✅ | dl-slider: min, max, step, value, show-value, unit and events | 2.1 ms |
+| ✅ | dl-slider: keys move it by a step, Home and End go to the ends | 2.9 ms |
+| ✅ | dl-select: options are copied in, value and selected attribute, groups, change events and form data | 27.9 ms |
+| ✅ | dl-select: options added later appear in the native select | 8.8 ms |
 
 </details>
 
@@ -566,10 +566,10 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | an empty graph has no positions and a single node is in the middle | 32.8 ms |
-| ✅ | the first node is in the middle and the rest are on the first ring | 12.2 ms |
-| ✅ | everything fits inside the margins, with no two nodes in the same place | 4.7 ms |
-| ✅ | more than ten nodes go on further rings | 2.9 ms |
+| ✅ | an empty graph has no positions and a single node is in the middle | 1.6 ms |
+| ✅ | the first node is in the middle and the rest are on the first ring | 0.4 ms |
+| ✅ | everything fits inside the margins, with no two nodes in the same place | 0.3 ms |
+| ✅ | more than ten nodes go on further rings | 0.2 ms |
 
 </details>
 
@@ -578,14 +578,14 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | listbox: items become options with a hint, and disabled ones are marked | 331.0 ms |
-| ✅ | listbox: the first enabled item is highlighted, Arrow keys move (skipping disabled), Enter chooses | 193.2 ms |
-| ✅ | listbox: typing filters by every word in label, description or keywords, and marks matches | 201.1 ms |
-| ✅ | listbox: a click chooses an item; clicking a disabled one does nothing | 50.7 ms |
-| ✅ | listbox: selectable keeps the chosen item marked and value follows | 42.1 ms |
-| ✅ | listbox: Escape in the search box clears the text first | 49.7 ms |
-| ✅ | listbox: Home and End jump over disabled items; clear() resets query and highlight | 139.5 ms |
-| ✅ | listbox: long lists build only the first rows, and more as the highlight moves down | 3565.1 ms |
+| ✅ | listbox: items become options with a hint, and disabled ones are marked | 10.1 ms |
+| ✅ | listbox: the first enabled item is highlighted, Arrow keys move (skipping disabled), Enter chooses | 3.6 ms |
+| ✅ | listbox: typing filters by every word in label, description or keywords, and marks matches | 5.1 ms |
+| ✅ | listbox: a click chooses an item; clicking a disabled one does nothing | 1.8 ms |
+| ✅ | listbox: selectable keeps the chosen item marked and value follows | 2.2 ms |
+| ✅ | listbox: Escape in the search box clears the text first | 2.5 ms |
+| ✅ | listbox: Home and End jump over disabled items; clear() resets query and highlight | 3.7 ms |
+| ✅ | listbox: long lists build only the first rows, and more as the highlight moves down | 135.4 ms |
 
 </details>
 
@@ -594,13 +594,13 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | log-view: entries show time, level, source and text, and levels are classes | 329.0 ms |
-| ✅ | log-view: levels filter what is shown, count and text follow the same rules, entries keep everything | 26.3 ms |
-| ✅ | log-view: hide-src hides a source, and the text format marks the worker | 14.9 ms |
-| ✅ | log-view: only the last max entries are kept | 36.9 ms |
-| ✅ | log-view: clear empties it | 20.0 ms |
-| ✅ | log-view: text is shown as plain text, never as html | 31.7 ms |
-| ✅ | log-view: follows the newest entry at the bottom, stays put when scrolled up and offers Latest | 75.1 ms |
+| ✅ | log-view: entries show time, level, source and text, and levels are classes | 8.2 ms |
+| ✅ | log-view: levels filter what is shown, count and text follow the same rules, entries keep everything | 2.2 ms |
+| ✅ | log-view: hide-src hides a source, and the text format marks the worker | 1.5 ms |
+| ✅ | log-view: only the last max entries are kept | 1.9 ms |
+| ✅ | log-view: clear empties it | 0.8 ms |
+| ✅ | log-view: text is shown as plain text, never as html | 0.8 ms |
+| ✅ | log-view: follows the newest entry at the bottom, stays put when scrolled up and offers Latest | 2.9 ms |
 
 </details>
 
@@ -609,17 +609,17 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | markdown: headings, emphasis, inline code and paragraphs | 237.3 ms |
-| ✅ | markdown: lists, numbered lists, quotes, rules and strikethrough | 34.0 ms |
-| ✅ | markdown: raw html is shown as text, never run | 10.9 ms |
-| ✅ | markdown: links keep safe addresses only; other sites open in a new tab | 18.2 ms |
-| ✅ | markdown: fenced code becomes a dl-code-block with its language; plain-code leaves a pre | 188.8 ms |
-| ✅ | markdown: tables | 20.0 ms |
-| ✅ | markdown: link clicks send a cancelable dl-link first | 21.9 ms |
-| ✅ | markdown: the value renders at most once per frame while streaming, and flush renders at once | 43.3 ms |
-| ✅ | markdown: the element's own text is the Markdown when no value is set | 36.2 ms |
-| ✅ | markdown: configure() plugs in another converter, always sanitised, and null goes back | 21.3 ms |
-| ✅ | renderMarkdown is also available as a function | 2.3 ms |
+| ✅ | markdown: headings, emphasis, inline code and paragraphs | 8.2 ms |
+| ✅ | markdown: lists, numbered lists, quotes, rules and strikethrough | 1.9 ms |
+| ✅ | markdown: raw html is shown as text, never run | 0.8 ms |
+| ✅ | markdown: links keep safe addresses only; other sites open in a new tab | 1.4 ms |
+| ✅ | markdown: fenced code becomes a dl-code-block with its language; plain-code leaves a pre | 15.2 ms |
+| ✅ | markdown: tables | 1.2 ms |
+| ✅ | markdown: link clicks send a cancelable dl-link first | 1.2 ms |
+| ✅ | markdown: the value renders at most once per frame while streaming, and flush renders at once | 2.7 ms |
+| ✅ | markdown: the element's own text is the Markdown when no value is set | 0.7 ms |
+| ✅ | markdown: configure() plugs in another converter, always sanitised, and null goes back | 0.9 ms |
+| ✅ | renderMarkdown is also available as a function | 0.1 ms |
 
 </details>
 
@@ -628,16 +628,16 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | message: a user message shows plain text with its line breaks and no markdown | 219.0 ms |
-| ✅ | message: an assistant message is formatted through dl-markdown | 155.8 ms |
-| ✅ | message: <think> becomes a Reasoning section, open while thinking and folded when done | 54.2 ms |
-| ✅ | message: what the reader opens or closes is kept while the text keeps changing | 42.1 ms |
-| ✅ | message: hide-reasoning shows only Thinking… while the model thinks | 25.8 ms |
-| ✅ | message: streaming shows a caret | 29.5 ms |
-| ✅ | message: copyable copies only the answer, not the reasoning, and sends dl-copy | 73.3 ms |
-| ✅ | message: sources are links (with an address) or buttons that send dl-source | 64.6 ms |
-| ✅ | message: the actions slot is shown only when something is in it (or copyable) | 80.8 ms |
-| ✅ | message: flash sets the attribute for a moment | 39.6 ms |
+| ✅ | message: a user message shows plain text with its line breaks and no markdown | 11.1 ms |
+| ✅ | message: an assistant message is formatted through dl-markdown | 12.8 ms |
+| ✅ | message: <think> becomes a Reasoning section, open while thinking and folded when done | 6.0 ms |
+| ✅ | message: what the reader opens or closes is kept while the text keeps changing | 8.6 ms |
+| ✅ | message: hide-reasoning shows only Thinking… while the model thinks | 6.2 ms |
+| ✅ | message: streaming shows a caret | 1.9 ms |
+| ✅ | message: copyable copies only the answer, not the reasoning, and sends dl-copy | 7.8 ms |
+| ✅ | message: sources are links (with an address) or buttons that send dl-source | 2.8 ms |
+| ✅ | message: the actions slot is shown only when something is in it (or copyable) | 4.7 ms |
+| ✅ | message: flash sets the attribute for a moment | 1.8 ms |
 
 </details>
 
@@ -646,10 +646,10 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | text without a think block is all answer | 56.7 ms |
-| ✅ | a finished think block is taken out of the answer | 2.9 ms |
-| ✅ | an open think block means the model is still thinking | 1.8 ms |
-| ✅ | only the first think block is split off | 2.3 ms |
+| ✅ | text without a think block is all answer | 1.7 ms |
+| ✅ | a finished think block is taken out of the answer | 0.3 ms |
+| ✅ | an open think block means the model is still thinking | 0.2 ms |
+| ✅ | only the first think block is split off | 0.2 ms |
 
 </details>
 
@@ -658,8 +658,8 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | progress: a value sets the width of the bar, the aria values on the element and optional text | 163.7 ms |
-| ✅ | progress: no value is indeterminate; max changes the ratio; reaching max marks it complete | 20.3 ms |
+| ✅ | progress: a value sets the width of the bar, the aria values on the element and optional text | 6.7 ms |
+| ✅ | progress: no value is indeterminate; max changes the ratio; reaching max marks it complete | 0.8 ms |
 
 </details>
 
@@ -668,16 +668,16 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | properties: one row per property, with the type detected from the value | 618.7 ms |
-| ✅ | properties: reading value gives a copy, and setting it draws without sending dl-change | 50.5 ms |
-| ✅ | properties: typing a value sends dl-change with the whole object | 135.9 ms |
-| ✅ | properties: list values split on commas, tags lose a leading #, numbers become numbers or null | 175.0 ms |
-| ✅ | properties: a checkbox value is a boolean | 168.0 ms |
-| ✅ | properties: changing the type converts the value and redraws with the type selected | 149.1 ms |
-| ✅ | properties: renaming keeps the order; a name that exists or __proto__ is rejected with a reason | 284.3 ms |
-| ✅ | properties: add() adds a text property with a free name and focuses its name; remove deletes | 236.0 ms |
-| ✅ | properties: readonly and no-add lock editing and hide the add button; suggestions go to the name fields | 124.2 ms |
-| ✅ | properties: an empty object shows a note | 9.6 ms |
+| ✅ | properties: one row per property, with the type detected from the value | 43.9 ms |
+| ✅ | properties: reading value gives a copy, and setting it draws without sending dl-change | 7.9 ms |
+| ✅ | properties: typing a value sends dl-change with the whole object | 11.6 ms |
+| ✅ | properties: list values split on commas, tags lose a leading #, numbers become numbers or null | 9.8 ms |
+| ✅ | properties: a checkbox value is a boolean | 17.7 ms |
+| ✅ | properties: changing the type converts the value and redraws with the type selected | 7.5 ms |
+| ✅ | properties: renaming keeps the order; a name that exists or __proto__ is rejected with a reason | 10.4 ms |
+| ✅ | properties: add() adds a text property with a free name and focuses its name; remove deletes | 12.1 ms |
+| ✅ | properties: readonly and no-add lock editing and hide the add button; suggestions go to the name fields | 8.3 ms |
+| ✅ | properties: an empty object shows a note | 1.6 ms |
 
 </details>
 
@@ -686,9 +686,9 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | listOf splits on commas and drops blanks | 34.0 ms |
-| ✅ | typeOf picks the editor for a value | 5.9 ms |
-| ✅ | convert keeps as much as it can | 19.6 ms |
+| ✅ | listOf splits on commas and drops blanks | 1.6 ms |
+| ✅ | typeOf picks the editor for a value | 0.4 ms |
+| ✅ | convert keeps as much as it can | 0.7 ms |
 
 </details>
 
@@ -697,8 +697,8 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | section: heading shows in the title, open is the details state, dl-toggle reports changes | 225.0 ms |
-| ✅ | section: heading can be changed later, and the title slot replaces it | 15.9 ms |
+| ✅ | section: heading shows in the title, open is the details state, dl-toggle reports changes | 17.6 ms |
+| ✅ | section: heading can be changed later, and the title slot replaces it | 1.1 ms |
 
 </details>
 
@@ -707,10 +707,10 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | segmented: the value marks one segment selected and sets radio roles | 280.5 ms |
-| ✅ | segmented: clicking a segment chooses it with input and change events and form data | 72.5 ms |
-| ✅ | segmented: arrow keys move the choice and skip disabled segments | 113.7 ms |
-| ✅ | segmented: a disabled segment cannot be chosen | 32.6 ms |
+| ✅ | segmented: the value marks one segment selected and sets radio roles | 15.4 ms |
+| ✅ | segmented: clicking a segment chooses it with input and change events and form data | 7.1 ms |
+| ✅ | segmented: arrow keys move the choice and skip disabled segments | 7.4 ms |
+| ✅ | segmented: a disabled segment cannot be chosen | 4.8 ms |
 
 </details>
 
@@ -719,12 +719,12 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | tabs: one button per tab, the first enabled tab opens, only its panel is shown | 301.1 ms |
-| ✅ | tabs: clicking a tab opens it and sends dl-change with its name | 67.7 ms |
-| ✅ | tabs: setting selected opens that tab (and a missing name falls back to the first) | 84.8 ms |
-| ✅ | tabs: arrow keys, Home and End move between enabled tabs | 78.3 ms |
-| ✅ | tabs: a tab whose label changes redraws the buttons | 46.8 ms |
-| ✅ | tabs: tabs added later appear | 76.4 ms |
+| ✅ | tabs: one button per tab, the first enabled tab opens, only its panel is shown | 14.5 ms |
+| ✅ | tabs: clicking a tab opens it and sends dl-change with its name | 5.8 ms |
+| ✅ | tabs: setting selected opens that tab (and a missing name falls back to the first) | 11.4 ms |
+| ✅ | tabs: arrow keys, Home and End move between enabled tabs | 7.0 ms |
+| ✅ | tabs: a tab whose label changes redraws the buttons | 9.9 ms |
+| ✅ | tabs: tabs added later appear | 12.2 ms |
 
 </details>
 
@@ -733,8 +733,8 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | tag: removable shows a remove button; dl-remove can be cancelled, otherwise the tag removes itself | 216.1 ms |
-| ✅ | tag: a plain tag has no remove button | 13.6 ms |
+| ✅ | tag: removable shows a remove button; dl-remove can be cancelled, otherwise the tag removes itself | 8.2 ms |
+| ✅ | tag: a plain tag has no remove button | 1.2 ms |
 
 </details>
 
@@ -743,37 +743,37 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | parsing: elements, attributes, text, entities and void elements | 140.9 ms |
-| ✅ | parsing: implied end tags for p, li and option | 28.3 ms |
-| ✅ | parsing: script, style and textarea contents are text | 10.1 ms |
-| ✅ | parsing: svg keeps the case of its names and has no html semantics | 6.8 ms |
-| ✅ | innerHTML and outerHTML round trip, and escaping | 11.8 ms |
-| ✅ | the tree: append, insertBefore, replaceChildren, remove, siblings | 28.5 ms |
-| ✅ | moving a node removes it from its old parent, and a fragment empties into the new one | 8.5 ms |
-| ✅ | a node cannot be put inside itself | 5.9 ms |
-| ✅ | cloneNode copies attributes and, deeply, children | 11.2 ms |
-| ✅ | attributes: names are case-insensitive in html, setAttribute validates, toggleAttribute works | 12.6 ms |
-| ✅ | classList, style and dataset stay in step with the attributes | 30.7 ms |
-| ✅ | selectors: type, class, id, attribute operators, combinators | 49.3 ms |
-| ✅ | selectors: element state | 42.5 ms |
-| ✅ | closest, matches, contains and getRootNode | 6.7 ms |
-| ✅ | events: capture, target and bubble order, stopPropagation, once, passive default prevention | 28.5 ms |
-| ✅ | events: a non-bubbling event does not reach the parent; AbortSignal removes a listener | 7.6 ms |
-| ✅ | events: CustomEvent detail, an event cannot be dispatched twice at the same time | 8.3 ms |
-| ✅ | events: events on the document reach the window | 2.7 ms |
-| ✅ | click: dispatches a bubbling, composed click, and does nothing on a disabled button | 14.3 ms |
-| ✅ | focus: focus and blur events, activeElement, focus moves, a disabled or hidden element cannot be focused | 34.5 ms |
-| ✅ | custom elements: upgrade, lifecycle order, attributeChangedCallback, observedAttributes | 47.5 ms |
-| ✅ | shadow DOM: slots, assignedNodes, slotchange, event retargeting and composed | 336.3 ms |
-| ✅ | shadow DOM: focus delegation and activeElement through shadow roots | 16.9 ms |
-| ✅ | template: content is a separate fragment and clones into the page | 8.1 ms |
-| ✅ | MutationObserver: childList, attributes (filter, old value), characterData, subtree, disconnect | 42.2 ms |
-| ✅ | there is no layout: boxes are zero until a test sets one; hidden elements stay zero | 14.6 ms |
-| ✅ | matchMedia follows the window size and can be overridden; requestAnimationFrame runs callbacks | 43.5 ms |
-| ✅ | dialog: showModal, Escape closes it (cancel can be prevented), close sends an event and returns focus | 51.2 ms |
-| ✅ | details: open toggles asynchronously with a toggle event; summary click toggles it | 62.6 ms |
-| ✅ | canvas records what is drawn and measures text | 71.7 ms |
-| ✅ | the clipboard, storage and getComputedStyle exist | 24.3 ms |
+| ✅ | parsing: elements, attributes, text, entities and void elements | 5.4 ms |
+| ✅ | parsing: implied end tags for p, li and option | 1.1 ms |
+| ✅ | parsing: script, style and textarea contents are text | 0.6 ms |
+| ✅ | parsing: svg keeps the case of its names and has no html semantics | 0.5 ms |
+| ✅ | innerHTML and outerHTML round trip, and escaping | 0.5 ms |
+| ✅ | the tree: append, insertBefore, replaceChildren, remove, siblings | 1.7 ms |
+| ✅ | moving a node removes it from its old parent, and a fragment empties into the new one | 0.5 ms |
+| ✅ | a node cannot be put inside itself | 0.3 ms |
+| ✅ | cloneNode copies attributes and, deeply, children | 0.5 ms |
+| ✅ | attributes: names are case-insensitive in html, setAttribute validates, toggleAttribute works | 0.7 ms |
+| ✅ | classList, style and dataset stay in step with the attributes | 1.2 ms |
+| ✅ | selectors: type, class, id, attribute operators, combinators | 2.0 ms |
+| ✅ | selectors: element state | 1.7 ms |
+| ✅ | closest, matches, contains and getRootNode | 0.5 ms |
+| ✅ | events: capture, target and bubble order, stopPropagation, once, passive default prevention | 1.3 ms |
+| ✅ | events: a non-bubbling event does not reach the parent; AbortSignal removes a listener | 0.6 ms |
+| ✅ | events: CustomEvent detail, an event cannot be dispatched twice at the same time | 0.5 ms |
+| ✅ | events: events on the document reach the window | 0.2 ms |
+| ✅ | click: dispatches a bubbling, composed click, and does nothing on a disabled button | 1.0 ms |
+| ✅ | focus: focus and blur events, activeElement, focus moves, a disabled or hidden element cannot be focused | 1.4 ms |
+| ✅ | custom elements: upgrade, lifecycle order, attributeChangedCallback, observedAttributes | 2.5 ms |
+| ✅ | shadow DOM: slots, assignedNodes, slotchange, event retargeting and composed | 25.6 ms |
+| ✅ | shadow DOM: focus delegation and activeElement through shadow roots | 1.1 ms |
+| ✅ | template: content is a separate fragment and clones into the page | 0.6 ms |
+| ✅ | MutationObserver: childList, attributes (filter, old value), characterData, subtree, disconnect | 8.8 ms |
+| ✅ | there is no layout: boxes are zero until a test sets one; hidden elements stay zero | 1.3 ms |
+| ✅ | matchMedia follows the window size and can be overridden; requestAnimationFrame runs callbacks | 4.5 ms |
+| ✅ | dialog: showModal, Escape closes it (cancel can be prevented), close sends an event and returns focus | 14.5 ms |
+| ✅ | details: open toggles asynchronously with a toggle event; summary click toggles it | 8.1 ms |
+| ✅ | canvas records what is drawn and measures text | 0.7 ms |
+| ✅ | the clipboard, storage and getComputedStyle exist | 0.7 ms |
 
 </details>
 
@@ -782,34 +782,34 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | input: value, default value, dirty value, and the value attribute only sets the default | 69.2 ms |
-| ✅ | input: types are normalised, and text types lose line breaks | 6.0 ms |
-| ✅ | input: number sanitises, valueAsNumber, stepUp and stepDown respect min and max | 11.5 ms |
-| ✅ | input: range clamps and snaps to its step, and defaults to the middle (rounded up to a step) | 3.4 ms |
-| ✅ | input: date types accept only valid dates | 13.6 ms |
-| ✅ | input: checkbox toggles on click, sends input then change, and a prevented click is undone | 38.8 ms |
-| ✅ | input: radios in a group are exclusive, per form | 16.5 ms |
-| ✅ | input: Space on a checkbox and Enter on a button click them (the press helper) | 16.3 ms |
-| ✅ | input: selection and setRangeText | 50.2 ms |
-| ✅ | input: typing helper sends one input event per character | 11.2 ms |
-| ✅ | input: the list property finds the datalist in the same tree | 9.5 ms |
-| ✅ | input: file inputs hold files and report a fake path | 30.6 ms |
-| ✅ | validity: required, pattern, email, url, range, step | 53.6 ms |
-| ✅ | validity: minlength and maxlength only count after the user has edited | 12.1 ms |
-| ✅ | validity: custom validity, checkValidity sends a cancelable invalid event, readonly and disabled are exempt | 7.7 ms |
-| ✅ | validity: checkbox required, select required, textarea required | 25.0 ms |
-| ✅ | textarea: text content is the default value, value is dirty after setting, newlines are normalised | 5.0 ms |
-| ✅ | select: the first option is selected by default, value and selectedIndex agree, setting value picks the matching option | 11.0 ms |
-| ✅ | select: options added later take part, multiple selects keep several, option text and value | 13.2 ms |
-| ✅ | form: elements, FormData, checkboxes and radios only when checked, disabled skipped, submitter included | 20.5 ms |
-| ✅ | form: requestSubmit validates first, sends a cancelable submit event, and counts a submission when not prevented | 16.0 ms |
-| ✅ | form: reset restores defaults and sends a cancelable reset event | 13.3 ms |
-| ✅ | form: a control outside the form belongs to it through the form attribute | 6.9 ms |
-| ✅ | fieldset disabled disables the controls inside it, except those in its first legend | 6.8 ms |
-| ✅ | label: a click on the label focuses and clicks its control, by for or by nesting | 16.2 ms |
-| ✅ | custom form controls: setFormValue goes into FormData, setValidity makes the form invalid, callbacks run on reset and disabled | 320.6 ms |
-| ✅ | custom form controls: labels point at the element, and attachInternals is allowed once | 17.7 ms |
-| ✅ | enter() replaces a value with one input event and marks it user-edited | 30.7 ms |
+| ✅ | input: value, default value, dirty value, and the value attribute only sets the default | 4.7 ms |
+| ✅ | input: types are normalised, and text types lose line breaks | 0.5 ms |
+| ✅ | input: number sanitises, valueAsNumber, stepUp and stepDown respect min and max | 0.7 ms |
+| ✅ | input: range clamps and snaps to its step, and defaults to the middle (rounded up to a step) | 0.3 ms |
+| ✅ | input: date types accept only valid dates | 1.2 ms |
+| ✅ | input: checkbox toggles on click, sends input then change, and a prevented click is undone | 3.6 ms |
+| ✅ | input: radios in a group are exclusive, per form | 1.1 ms |
+| ✅ | input: Space on a checkbox and Enter on a button click them (the press helper) | 1.1 ms |
+| ✅ | input: selection and setRangeText | 1.0 ms |
+| ✅ | input: typing helper sends one input event per character | 0.8 ms |
+| ✅ | input: the list property finds the datalist in the same tree | 0.6 ms |
+| ✅ | input: file inputs hold files and report a fake path | 1.5 ms |
+| ✅ | validity: required, pattern, email, url, range, step | 1.6 ms |
+| ✅ | validity: minlength and maxlength only count after the user has edited | 0.5 ms |
+| ✅ | validity: custom validity, checkValidity sends a cancelable invalid event, readonly and disabled are exempt | 0.9 ms |
+| ✅ | validity: checkbox required, select required, textarea required | 1.8 ms |
+| ✅ | textarea: text content is the default value, value is dirty after setting, newlines are normalised | 0.4 ms |
+| ✅ | select: the first option is selected by default, value and selectedIndex agree, setting value picks the matching option | 0.7 ms |
+| ✅ | select: options added later take part, multiple selects keep several, option text and value | 1.0 ms |
+| ✅ | form: elements, FormData, checkboxes and radios only when checked, disabled skipped, submitter included | 2.4 ms |
+| ✅ | form: requestSubmit validates first, sends a cancelable submit event, and counts a submission when not prevented | 1.2 ms |
+| ✅ | form: reset restores defaults and sends a cancelable reset event | 0.9 ms |
+| ✅ | form: a control outside the form belongs to it through the form attribute | 0.5 ms |
+| ✅ | fieldset disabled disables the controls inside it, except those in its first legend | 0.4 ms |
+| ✅ | label: a click on the label focuses and clicks its control, by for or by nesting | 1.2 ms |
+| ✅ | custom form controls: setFormValue goes into FormData, setValidity makes the form invalid, callbacks run on reset and disabled | 27.0 ms |
+| ✅ | custom form controls: labels point at the element, and attachInternals is allowed once | 0.9 ms |
+| ✅ | enter() replaces a value with one input event and marks it user-edited | 0.5 ms |
 
 </details>
 
@@ -818,7 +818,7 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | the loader resolves ?raw files, extensionless imports and .ts | 30.3 ms |
+| ✅ | the loader resolves ?raw files, extensionless imports and .ts | 1.1 ms |
 
 </details>
 
@@ -827,7 +827,7 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | smoke: the library loads in the emulator and a button renders | 17487.6 ms |
+| ✅ | smoke: the library loads in the emulator and a button renders | 921.0 ms |
 
 </details>
 
@@ -836,9 +836,9 @@ Run on 2026-12-25 with Node v24.24.0. **395 tests** in 52 files: **395 passed**,
 
 | | Test | Time |
 | --- | --- | --- |
-| ✅ | toast: it shows heading and message, announces warnings as alerts, and closes with Escape | 570.3 ms |
-| ✅ | toast: an ok toast is polite and a timeout removes it | 412.9 ms |
-| ✅ | toast-region: show() adds toasts, keeps at most max, and clear() removes them | 875.3 ms |
-| ✅ | toast-region: an action button runs its callback and closes the toast; messages are plain text | 434.3 ms |
+| ✅ | toast: it shows heading and message, announces warnings as alerts, and closes with Escape | 411.0 ms |
+| ✅ | toast: an ok toast is polite and a timeout removes it | 402.5 ms |
+| ✅ | toast-region: show() adds toasts, keeps at most max, and clear() removes them | 812.2 ms |
+| ✅ | toast-region: an action button runs its callback and closes the toast; messages are plain text | 405.0 ms |
 
 </details>

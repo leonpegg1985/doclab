@@ -1,4 +1,6 @@
 // doclab-nodejs-docs: a DocLab extension (see manifest.json). It registers with doclab-importer when that is active, in any start-up order.
+import { nodeMeta } from "./meta.js";
+
 let scope = null;
 // Node.js API documentation (doc/api in nodejs/node). Hooks only run when this processor is selected for an import;
 // it is selected automatically for the nodejs/node repository.
@@ -78,7 +80,7 @@ function renderNodeMeta(y, opts) {
 function install(scope, util, ctx) {
   scope.registerProcessor({
     id: "nodejs", label: "Node.js API documentation",
-    description: "For doc/api in nodejs/node. Turns the version comments and YAML blocks into visible “Added in / Deprecated in” lines and history tables, tidies stability notes, names pages after their module and skips all.md.",
+    description: "For doc/api in nodejs/node. Turns the version comments and YAML blocks into visible “Added in / Deprecated in” lines and history tables, tidies stability notes, names pages after their module, skips all.md and writes type, library, api, documentation and tags as a yaml properties block at the top.",
     defaultPrefix: "Node.js",
     defaultGroup: "Node.js docs",
     options: [
@@ -104,14 +106,16 @@ function install(scope, util, ctx) {
           .replace(/^> Stability: (\d)(?: - (.*))?$/gm, (_, n, label) => `> **Stability: ${n}**${label ? " – " + label.trim() : ""}`));
         if (opts.sourceLinks && meta.source_link && ctx.info.web)
           t = t.replace(/^(#\s+.+\n)/m, `$1\n> **Source code:** [${meta.source_link}](${ctx.info.web.blob(meta.source_link)})\n`);
-        const mod = baseName(ctx.path);
+        const mod = baseName(ctx.path), title = firstHeading(t) || draft.title;
+        // type, library, api, documentation and tags go into the page's properties (see composePage in doclab-importer)
+        const { tags, ...props } = nodeMeta({ mod, title, type: meta.type, sourceLink: meta.source_link });
         return {
           ...draft,
-          title: firstHeading(t) || draft.title,
+          title,
           text: t.replace(/\n{3,}/g, "\n\n").trim(),
           aliases: meta.type === "module" || meta.source_link === `lib/${mod}.js` ? [mod, "node:" + mod] : [mod],
-          tags: ["nodejs", meta.type].filter(Boolean),
-          meta: { ...draft.meta, introduced_in: meta.introduced_in, source_link: meta.source_link },
+          tags,
+          meta: { ...draft.meta, ...props, introduced_in: meta.introduced_in, source_link: meta.source_link },
         };
       },
     },

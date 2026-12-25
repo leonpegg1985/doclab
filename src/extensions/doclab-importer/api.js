@@ -188,7 +188,7 @@ async function runImport(api, opts) {
     for (const p of all) {
       seen.add(p.name);
       const url = p.srcFull ? info.web?.blob?.(p.srcFull) : undefined;
-      let rec = { name: p.name, text: composePage(p, { sourceUrl: url, label: info.label }), title: p.title, source: "import:" + importId, group, ...(url ? { url } : {}) };
+      let rec = { name: p.name, text: composePage(p, { sourceUrl: url, label: info.label, library: info.repo ? String(info.repo).split("/").pop() : info.label }), title: p.title, source: "import:" + importId, group, ...(url ? { url } : {}) };
       rec = await hooks.filter("page:beforeSave", rec, { ...ctx, draft: p }, { stopWhen: v => v === false || v === null });
       if (!rec) { res.skipped++; continue; }
       const old = existing.get(rec.name);

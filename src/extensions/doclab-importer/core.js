@@ -42,23 +42,62 @@ export function parseYamlLite(src) {
   }
   return out;
 }
+/**
+ * Splits a page into its properties and its text. The properties may be a `---` front matter block or a fenced `yaml` block at the very start (the two forms DocLab reads).
+ * @param {string} text The page.
+ * @returns {{ data: Record<string, any>, body: string, had: boolean }} The properties (a small YAML subset: scalars, inline and block lists), the rest of the page, and whether there was a block.
+ * @example
+ * parseFrontMatter("```yaml\ntype: api-method\ntags: [a, b]\n```\n\nText").data;   // { type: "api-method", tags: ["a", "b"] }
+ */
 export function parseFrontMatter(text) {
-  const m = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(text);
+  const m = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(text) || /^```ya?ml[ \t]*\r?\n([\s\S]*?)\r?\n```[ \t]*(?:\r?\n|$)/.exec(text);
   return m ? { data: parseYamlLite(m[1]), body: text.slice(m[0].length), had: true } : { data: {}, body: text, had: false };
 }
 const yamlStr = s => (s === "" || /^[\s\-?:,\[\]{}#&*!|>'"%@`]|[:#]\s|\s$|^(true|false|null|yes|no|~|[\d.+-]+)$/i.test(s) || /[\n\r]/.test(s) ? JSON.stringify(s) : s);
-export function dumpFrontMatter(data) {
+
+/**
+ * Writes properties as a block at the top of a page, in the form DocLab uses for its documentation pages: a fenced `yaml` block (or `---` front matter with `style: "frontmatter"`).
+ * Empty values are left out; a list is written inline, like `tags: [javascript, dayjs, api]`; text that YAML would misread is quoted.
+ * @param {Record<string, any>} data
+ * @param {"codeblock" | "frontmatter"} [style] Default `"codeblock"`.
+ * @returns {string} The block followed by a blank line, or `""` when there is nothing to write.
+ * @example
+ * dumpFrontMatter({ type: "api-method", library: "Day.js", tags: ["javascript", "api"] });
+ * // "```yaml\ntype: api-method\nlibrary: Day.js\ntags: [javascript, api]\n```\n\n"
+ */
+export function dumpFrontMatter(data, style = "codeblock") {
   const lines = [];
   for (const [k, v] of Object.entries(data)) {
     if (v == null || v === "" || (Array.isArray(v) && !v.length)) continue;
     lines.push(`${k}: ${Array.isArray(v) ? "[" + v.map(x => yamlStr(String(x))).join(", ") + "]" : typeof v === "boolean" || typeof v === "number" ? v : yamlStr(String(v))}`);
   }
-  return lines.length ? `---\n${lines.join("\n")}\n---\n\n` : "";
+  if (!lines.length) return "";
+  return style === "frontmatter" ? `---\n${lines.join("\n")}\n---\n\n` : `\`\`\`yaml\n${lines.join("\n")}\n\`\`\`\n\n`;
 }
+
+/**
+ * The text of an imported page: its properties block followed by the page text. The properties follow DocLab's API-page layout:
+ * `type`, `library`, `api`, `documentation`, then `title`, `aliases`, `tags`, any other properties and finally `source_url` and `imported_from`.
+ * A processor sets `type`, `library`, `api` and `documentation` in the page's `meta` (for example `type: api-method`, `library: Day.js`, `api: dayjs().add(amount, unit)`,
+ * `documentation: https://day.js.org/docs/en/manipulate/add`); what it leaves out is filled in: `type` becomes `documentation`, `library` the repository or source name,
+ * and `documentation` the address of the file the page came from (then `source_url` is not repeated).
+ * @param {{ title: string, text: string, aliases?: string[], tags?: string[], meta?: Record<string, any> }} page The processed page.
+ * @param {{ sourceUrl?: string, label?: string, library?: string }} [extras] Where it came from: the file's address, the source's label and the library name to use by default.
+ * @returns {string}
+ * @example
+ * composePage({ title: "Add", text: "Returns…", tags: ["javascript", "dayjs", "api"], meta: { type: "api-method", library: "Day.js", api: "dayjs().add(amount, unit)", documentation: "https://day.js.org/docs/en/manipulate/add" } });
+ * // "```yaml\ntype: api-method\nlibrary: Day.js\napi: dayjs().add(amount, unit)\ndocumentation: https://day.js.org/docs/en/manipulate/add\ntitle: Add\ntags: [javascript, dayjs, api]\n```\n\nReturns…\n"
+ */
 export function composePage(page, extras = {}) {
   const meta = {};
   for (const [k, v] of Object.entries(page.meta || {})) if (v != null && typeof v !== "object") meta[k] = v; else if (Array.isArray(v)) meta[k] = v;
-  const data = { title: page.title, aliases: page.aliases, tags: page.tags, ...meta, source_url: extras.sourceUrl, imported_from: extras.label };
+  const { type, library, api, documentation, ...other } = meta;
+  const doc = documentation || extras.sourceUrl;
+  const data = {
+    type: type || "documentation", library: library || extras.library, api, documentation: doc,
+    title: page.title, aliases: page.aliases, tags: page.tags, ...other,
+    source_url: extras.sourceUrl === doc ? undefined : extras.sourceUrl, imported_from: extras.label,
+  };
   return dumpFrontMatter(data) + String(page.text || "").trim() + "\n";
 }
 

@@ -128,6 +128,36 @@ cd my-extension && zip -r ../my-extension.zip .
 See `src/extensions/` for working examples: `prompt-tools` (filters, settings, commands, model calls) and the documentation importer
 extensions (`doclab-importer`, its sources and processors). Build zips from that folder with `npm run build:extensions`.
 
+## Page properties written by the importer
+
+Every page the documentation importer saves starts with a fenced `yaml` properties block, the form DocLab reads (`splitMeta` in `src/app/docs/meta.js`):
+
+```yaml
+type: api-method
+library: JavaScript
+api: Array.prototype.map(callbackFn)
+documentation: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map
+title: Array.prototype.map()
+tags: [javascript, mdn, api, javascript-instance-method]
+source_url: https://github.com/mdn/content/blob/main/files/en-us/web/javascript/reference/global_objects/array/map/index.md
+imported_from: mdn/content
+```
+
+A processor sets `type`, `library`, `api` and `documentation` in the `meta` of the page draft its `page:process` hook returns, and `tags` on the draft itself; `composePage` (in `doclab-importer/core.js`)
+writes them in that order, then `title`, `aliases`, `tags`, any other `meta` keys, `source_url` and `imported_from`. Whatever a processor leaves out is filled in: `type` becomes `documentation`,
+`library` the repository's name (or the source's label) and `documentation` the address of the file the page came from. Use `api-method`, `api-function`, `api-constructor`, `api-property`, `api-event`,
+`api-class`, `api-element`, `api-module` for pages that document one API, and `documentation` for guides. The MDN, Node.js and Docusaurus processors are examples
+(`mdnMeta` in `doclab-mdn-docs/convert.js`, `nodeMeta` in `doclab-nodejs-docs/meta.js`); a page that already has a properties block, in either form, is read back without being wrapped twice.
+
+## Baseline documentation (`doclab-baseline-docs`)
+
+A documentation source that is not a repository. It downloads the [web-features](https://github.com/web-platform-dx/web-features) data behind web.dev's Baseline (from jsDelivr, the newest release or a version you choose)
+and writes pages that say which web platform features are ready to use now: an **Overview** (the short answer, a table for choosing a target, counts per area, what becomes Widely available soon and what became Baseline
+in the last 90 days), a list per status (**Widely available**, **Newly available**, **Limited availability**, **Discouraged**), a page per area and a page per feature (first supported version per browser, the date it became or will become
+Widely available, a way to detect it in code, specifications and links). Pages carry the properties `type` (`web-feature`, `baseline-overview` …), `library: Web platform`, `api` (the feature's compatibility key),
+`documentation`, `baseline` (`widely-available`, `newly-available`, `limited-availability`) and `tags` such as `baseline/widely-available`, so you can search the library with `baseline:widely` or `#baseline/widely-available`.
+Choose "Baseline: what is ready to use now" in the importer; the pure page builder is `baseline.js`.
+
 ## How it works
 
 Files are saved to Cache Storage and served by the service worker from `ext/<id>-r<revision>/…`, so relative

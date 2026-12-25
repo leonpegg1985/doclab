@@ -58,3 +58,19 @@ Still to do, most exports first:
 - `docs/graph-build.js` (6)
 - `docs/folder-storage.js` (6)
 - and 35 more files.
+
+## Generated pages and their properties
+
+`npm run docs` turns these comments into Markdown pages in `doc/api/` (`npm run docs:check` fails when they are out of date). Each page starts with a properties block in the form DocLab reads,
+a fenced `yaml` block at the very start of the page, so the pages can be imported into the library and searched by tag or property:
+
+```yaml
+type: api-module
+library: DocLab
+api: hooks
+documentation: src/app/core/hooks.js
+tags: [javascript, doclab, api, core]
+```
+
+`type` is `api-module` (or `api-element` for a UI component, with `api: <dl-tabs>`, or `api-index` for the index pages), `library` is DocLab, DocLab UI or DocLab extensions,
+`api` lists what the file exports, `documentation` is the source file, and `tags` holds the language, the library, `api` and the area (`core`, `chat` …; `web-component` for elements).

@@ -1,6 +1,6 @@
 // doclab-mdn-docs: a DocLab extension (see manifest.json). It registers with doclab-importer when that is active, in any start-up order.
 // A processor for MDN Web Docs plus one import preset per MDN section; the files themselves come from the GitHub source.
-import { MDN_REPO, MDN_SECTIONS, mdnFrontMatter, mdnPageText } from "./convert.js";
+import { MDN_REPO, MDN_SECTIONS, mdnFrontMatter, mdnMeta, mdnPageText } from "./convert.js";
 
 let scope = null;
 
@@ -8,7 +8,7 @@ let scope = null;
 export function registerMdnDocs(scope) {
   scope.registerProcessor({
     id: "mdn", label: "MDN Web Docs",
-    description: "For files/en-us in mdn/content. Takes each page's index.md, turns MDN macros into plain text, points links at your own pages, names pages after their MDN address (Web/JavaScript/Reference/…) and adds the source and licence line.",
+    description: "For files/en-us in mdn/content. Takes each page's index.md, turns MDN macros into plain text, points links at your own pages, names pages after their MDN address (Web/JavaScript/Reference/…), adds the source and licence line and writes type, library, api, documentation and tags as a yaml properties block at the top.",
     defaultGroup: "MDN Web Docs",
     match: info => (info.source === "github" && info.repo?.toLowerCase() === MDN_REPO ? 1 : 0),
     hooks: {
@@ -17,12 +17,9 @@ export function registerMdnDocs(scope) {
         const fm = mdnFrontMatter(ctx.text);
         const slug = fm.slug || ctx.path.replace(/\/?index\.md$/, "") || draft.title;
         const title = fm.title || slug.split("/").pop();
-        return {
-          ...draft, title, slug,
-          text: mdnPageText(title, slug, draft.text),
-          aliases: [], tags: ["mdn", fm.pageType].filter(Boolean),
-          meta: { slug, type: fm.pageType },
-        };
+        // type, library, api, documentation and tags go into the page's properties (see composePage in doclab-importer)
+        const { tags, ...meta } = mdnMeta({ title, slug, pageType: fm.pageType, body: draft.text });
+        return { ...draft, title, slug, text: mdnPageText(title, slug, draft.text), aliases: [], tags, meta };
       },
       // the page name is the MDN address, which has capital letters that the file path does not
       "pages:ready": (pages, ctx) => {
