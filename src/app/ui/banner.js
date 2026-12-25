@@ -27,6 +27,8 @@ export function friendlyError(msg = "") {
     return "Network error while downloading. Check your connection, or use a model that is already cached.";
   if (m.includes("404") || m.includes("could not locate file") || m.includes("not found"))
     return "Model files not found. Check the repo ID (⚙ Edit models) or try a different precision.";
+  if (m.includes("not allowed by the user agent") || m.includes("notallowederror"))
+    return "The browser no longer allows access to the folder. Open Local models & export and reconnect it.";
   if (m.includes("quota"))
     return "Browser storage is full. Free up space or delete cached models.";
   if (m.includes("out of memory") || m.includes("allocation") || m.includes("memory"))

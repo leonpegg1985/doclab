@@ -34,6 +34,18 @@ as ordinary Markdown files (`guide/intro` becomes `guide/intro.md`), so any edit
 - "Use the browser instead" switches back and can copy the folder's pages into the browser. Files in the folder are never deleted by switching.
 - Deleting a page in DocLab deletes its file. Needs a browser with the File System Access API (Chrome, Edge and other Chromium browsers).
 
+## Models in a folder (optional)
+
+By default downloaded models live in the browser's cache, which has a size limit. In **Local models & export → Model storage** you can choose a folder on your
+computer instead (Chrome, Edge and other Chromium browsers):
+
+- Models in the folder load from it with no download. A model that isn't there yet is saved into the folder the first time it loads, and the browser cache is not used.
+- **Download to folder…** (on each model) streams a model's files straight to disk, so a download is limited by free disk space rather than by browser storage.
+  You pick which precisions to fetch (q4f16, q4, q8, fp16 …); files already in the folder are skipped, and an interrupted file is not kept, so run it again to continue.
+- The layout is `<owner>/<repository>/<file>`, the same as `./models/` and the ZIP export, so an existing models folder can be chosen as it is.
+- If the browser asks again for permission after a restart, models can't load until you press **Reconnect**; DocLab never falls back to downloading into the browser cache behind your back.
+- Running a model still needs enough memory (and for WebGPU, graphics memory) to hold its weights.
+
 ## Dev container
 
 `.devcontainer/devcontainer.json` sets up VS Code Dev Containers and GitHub Codespaces: Node 24, the GitHub CLI, `npm ci` (or `npm install` until a lock file is committed)

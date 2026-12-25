@@ -144,6 +144,17 @@ the user has opted in, to a folder store:
 When the folder is the chosen store but isn't connected (permission needed, folder forgotten, unsupported browser), pages are not read
 from or written to the browser database; the app shows a banner and the Settings section explains what to do.
 
+## Model storage
+
+Models are kept in the browser cache (Transformers.js's default) or, when the user opts in, in a folder:
+
+- `llm/model-folder.js`: the current mode and the flows (connect, reconnect, switch back). The folder handle is remembered in IndexedDB (`db/folder-access.js`).
+- `llm/model-folder-cache.js`: reads and writes the folder as a Transformers.js `env.customCache` (`match` and `put`); also lists what the folder holds. No DOM, so the worker uses it too.
+- `llm/model-download.js`: lists a repository on the Hugging Face Hub, groups its ONNX files by precision and streams the chosen files into the folder.
+- `llm/worker.js`: gets the folder handle with each load message and switches `env` between the browser cache and the folder cache.
+- `llm/local-models.js`: the "Model storage" section and the per-model "Download to folder…" button.
+- `db/fake-fs.js`: an in-memory folder for unit tests (not part of the app).
+
 ## Build
 
 `npm run build` bundles `src/app` with Vite into `dist/`. The only custom step is `scripts/vite-service-worker.js`: it writes

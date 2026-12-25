@@ -9,6 +9,7 @@ import { loadDocs, runIndexing } from "./docs/library.js";
 import { renderList } from "./docs/list.js";
 import { makeExt } from "./extensions/bridge.js";
 import { gpuOk, gpuReady, renderRuntime } from "./llm/device.js";
+import { announceModelFolder, initModelFolder, modelFolder } from "./llm/model-folder.js";
 import { renderModels } from "./llm/switcher.js";
 import { announceFolderStatus, renderDocStoragePanel } from "./settings/docs-storage-panel.js";
 import { state } from "./state.js";
@@ -22,7 +23,8 @@ export async function boot() {
   const libs = loadLibs();
   splash.set("Opening storage…", 16);
   await dbReady;
-  await initFolderStorage();           // pages may live in a folder on the user's disk (opt-in)
+  await initFolderStorage();
+  await initModelFolder();            // model files may live in a folder on the user's disk (opt-in)           // pages may live in a folder on the user's disk (opt-in)
   await libs;
   splash.set("Restoring your chat…", 30);
   await nextPaint();
@@ -46,9 +48,11 @@ export async function boot() {
   renderDocStoragePanel();
 
   if (libsFailed) showBanner({ level: "warn", title: "Formatting libraries unavailable", message: "Pages and answers show as plain text until the app has loaded online once.", timeout: 10000 });
-  const folderIssue = ["needs-permission", "missing", "unsupported"].includes(folder.status);   // the banner has room for one message: the folder problem wins
+  const needsAttention = s => ["needs-permission", "missing", "unsupported"].includes(s);
+  const folderIssue = needsAttention(folder.status);                                  // the banner has room for one message: a folder problem wins
   announceFolderStatus();
-  gpuReady.then(() => { if (!gpuOk && !folderIssue) showBanner({ level: "info", title: "WebGPU not available", message: "Running on WASM (CPU). Larger models will be slow.", timeout: 8000 }); });
+  if (!folderIssue) announceModelFolder(showBanner, renderModels);   // the banner has room for one message: the documents folder comes first
+  gpuReady.then(() => { if (!gpuOk && !folderIssue && !needsAttention(modelFolder.status)) showBanner({ level: "info", title: "WebGPU not available", message: "Running on WASM (CPU). Larger models will be slow.", timeout: 8000 }); });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(e => console.warn("[sw] registration failed:", e));
   navigator.storage?.persist?.();
 

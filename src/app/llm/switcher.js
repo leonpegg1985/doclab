@@ -4,12 +4,20 @@ import { $ } from "../core/dom.js";
 import { hooks } from "../core/hooks.js";
 import { gpuReady, prefs, renderRuntime, resolveDevice, runtimeKey, syncThinkUI } from "./device.js";
 import { makeTracker } from "./download.js";
+import { folderHasModel } from "./model-folder-cache.js";
+import { modelFolder, modelFolderHandle, modelFolderProblem } from "./model-folder.js";
 import { call, ensureWorker } from "./worker-client.js";
 import { state } from "../state.js";
 import { friendlyError, hideBanner, showBanner } from "../ui/banner.js";
 
 export async function cachedIds() {
+  if (modelFolder.mode === "folder") {          // the folder replaces the browser cache
+    const handle = modelFolderHandle(), found = new Set();
+    if (handle) for (const m of state.models) if (await folderHasModel(handle, m.id).catch(() => false)) found.add(m.id);
+    return found;
+  }
   try {
+    if (!(await caches.has("transformers-cache"))) return new Set();      // do not create an empty cache just to look
     const c = await caches.open("transformers-cache");
     const urls = (await c.keys()).map(r => r.url);
     return new Set(state.models.filter(m => urls.some(u => u.includes(m.id))).map(m => m.id));
@@ -48,11 +56,13 @@ export async function loadModel() {
   $("status").textContent = "Loading " + m.label + "…";
   const tracker = makeTracker(m.label);
   try {
+    const problem = modelFolderProblem();
+    if (problem) throw new Error(problem);
     const loadOn = device => {
       hooks.emit("model:loading", { model: m, device, dtype: prefs.dtype });
       console.info(`[model] loading ${m.id} on ${device} (precision ${prefs.dtype})`);
       ensureWorker(device);
-      return call({ type: "load", id: m.id, device, dtype: prefs.dtype }, d => tracker.onProgress(d.p));
+      return call({ type: "load", id: m.id, device, dtype: prefs.dtype, modelFolder: modelFolderHandle() }, d => tracker.onProgress(d.p));
     };
     let r, fellBack = false, reason = "";
     try {

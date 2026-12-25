@@ -232,6 +232,14 @@ details.think{color:var(--mut);font-size:13px;margin-bottom:6px;white-space:pre-
 .pane-foot .row{margin:0}
 .pane-foot .row+.row{margin-top:8px}
 
+/* settings sidebar: the title and close button stay at the top, each section title sticks until its section has scrolled past, the footer holds icon buttons */
+#modelPane{--head-h:52px;padding-top:0}
+#modelPane .pane-head{position:sticky;top:0;z-index:4;height:calc(var(--head-h) + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;margin:0 -12px;background:var(--panel);border-bottom:1px solid var(--line)}
+#modelPane .sec>summary{position:sticky;top:calc(var(--head-h) + env(safe-area-inset-top));z-index:3;margin:0 -12px;padding:0 12px;background:var(--panel)}
+#modelPane .sec[open]>summary{border-bottom:1px solid var(--line)}
+.pane-foot .icons{gap:8px}
+.pane-foot .icons button{flex:1;min-height:44px;padding:8px 0;font-size:20px;line-height:1}
+
 /* data explorer */
 #dxPanel{position:fixed;inset:0;z-index:36;background:rgba(0,0,0,.55);display:flex;justify-content:center;align-items:flex-start;padding:max(env(safe-area-inset-top),12px) 10px 10px}
 #dxCard{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(100%,980px);height:calc(100dvh - 24px);display:flex;flex-direction:column;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
@@ -391,7 +399,7 @@ details.think{color:var(--mut);font-size:13px;margin-bottom:6px;white-space:pre-
 
 /* debug panel */
 #openDebug{position:relative}
-#dbgBadge{display:inline-block;margin-left:8px;background:#ff6b81;color:#000;border-radius:9px;font-size:11px;font-weight:700;min-width:18px;line-height:18px;padding:0 5px;text-align:center}
+#dbgBadge{position:absolute;top:3px;right:6px;margin:0;background:#ff6b81;color:#000;border-radius:9px;font-size:11px;font-weight:700;min-width:18px;line-height:18px;padding:0 5px;text-align:center}
 #dbg{position:fixed;left:0;right:0;bottom:0;height:55dvh;z-index:40;background:#0b0d11;border-top:1px solid var(--line);display:flex;flex-direction:column;box-shadow:0 -10px 30px rgba(0,0,0,.5)}
 #dbgHead{display:flex;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line);align-items:center}
 #dbgHead .tab{min-height:34px;padding:2px 14px;font-size:14px}
@@ -680,8 +688,12 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       <div class="slot" data-slot="models-bottom"></div>
 
       <div class="pane-foot">
-        <div class="row"><button id="extBtn" style="flex:1">🧩 Extensions</button><button id="setBtn" style="flex:1" title="Manage cached files, models and storage">🗄️ Storage</button></div>
-        <div class="row"><button id="openDebug" style="flex:1" aria-label="Debug panel" title="Errors, logs and diagnostics">🐞 Debug<span id="dbgBadge" hidden></span></button></div>
+        <div class="row icons">
+          <button id="extBtn" aria-label="Extensions" title="Extensions">🧩</button>
+          <button id="setBtn" aria-label="Storage" title="Manage cached files, models and storage">🗄️</button>
+          <button id="lmBtn" aria-label="Local models and export" title="Local models &amp; export">📦</button>
+          <button id="openDebug" aria-label="Debug panel" title="Errors, logs and diagnostics">🐞<span id="dbgBadge" hidden></span></button>
+        </div>
       </div>
     </div>
   </aside>

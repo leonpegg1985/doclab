@@ -2,6 +2,7 @@
 // A folder handle can be stored in IndexedDB; the permission to use it may have to be asked for again in a later session,
 // and only from a click (a user gesture).
 const DB = "doclab-handles", STORE = "handles", KEY = "docs-folder";
+export const MODELS_KEY = "models-folder";
 
 export const supported = (w = globalThis) => typeof w.showDirectoryPicker === "function" && w.isSecureContext !== false;
 
@@ -19,15 +20,17 @@ async function run(mode, fn) {
     t.onerror = () => { db.close(); rej(t.error); };
   });
 }
-export const saveHandle = h => run("readwrite", s => s.put(h, KEY));
-export const loadHandle = () => run("readonly", s => s.get(KEY)).then(h => h || null);
-export const clearHandle = () => run("readwrite", s => s.delete(KEY));
+// key: which remembered folder (the documents folder by default, MODELS_KEY for the model folder)
+export const saveHandle = (h, key = KEY) => run("readwrite", s => s.put(h, key));
+export const loadHandle = (key = KEY) => run("readonly", s => s.get(key)).then(h => h || null);
+export const clearHandle = (key = KEY) => run("readwrite", s => s.delete(key));
 
 // "granted" | "prompt" | "denied"
 export const permissionOf = async (handle, mode = "readwrite") => { try { return await handle.queryPermission({ mode }); } catch { return "denied"; } };
 export const askPermission = async (handle, mode = "readwrite") => { try { return await handle.requestPermission({ mode }); } catch { return "denied"; } };
 
-export async function pickFolder(w = globalThis) {
-  try { return await w.showDirectoryPicker({ id: "doclab-docs", mode: "readwrite" }); }
+// id: the browser remembers the last folder per id, so documents and models can start in different places
+export async function pickFolder(w = globalThis, id = "doclab-docs") {
+  try { return await w.showDirectoryPicker({ id, mode: "readwrite" }); }
   catch (e) { if (e?.name === "AbortError") return null; throw e; }       // closing the picker is not an error
 }

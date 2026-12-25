@@ -1,5 +1,5 @@
 import { download } from "../chat/history-panel.js";
-import { $, mkEl } from "../core/dom.js";
+import { $ } from "../core/dom.js";
 import { prefs, syncThinkUI } from "./device.js";
 import { closeLocalModels, openLocalModels, pushLocalConfig, renderLocalModels } from "./local-models.js";
 import { closeModelEditor, openModelEditor, renderModelEditor, saveModelEditor } from "./model-editor.js";
@@ -63,13 +63,7 @@ $("meFile").onchange = async e => {
   } catch (err) { showBanner({ level: "error", title: "Couldn't import models", message: err.message }); }
 };
 pushLocalConfig();
-{
-  const btn = mkEl("button", "", "📦 Local models & export");
-  btn.style.flex = "1"; btn.onclick = openLocalModels;
-  const row = mkEl("div", "row"); row.append(btn);
-  const anchor = $("extBtn").closest(".row") || $("extBtn").parentElement;
-  anchor.insertAdjacentElement("afterend", row);
-}
+$("lmBtn").onclick = openLocalModels;
 $("lmClose").onclick = closeLocalModels;
 $("lmRefresh").onclick = () => renderLocalModels();
 $("lmPanel").onclick = e => { if (e.target === $("lmPanel")) closeLocalModels(); };
