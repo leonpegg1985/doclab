@@ -1,0 +1,4 @@
+.box { align-items: stretch; }
+textarea { resize: vertical; line-height: 1.5; min-height: 0; }
+:host([resize="none"]) textarea, :host([autogrow]) textarea { resize: none; }
+:host([autogrow]) textarea { overflow-y: auto; }

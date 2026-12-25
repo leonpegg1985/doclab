@@ -14,7 +14,7 @@ export class DlButton extends DlElement {
   static override tag = "dl-button";
   static override html = html;
   static override css = css;
-  static override observed = ["disabled", "type"] as const;
+  static override observed: readonly string[] = ["disabled", "type"];
   static override delegatesFocus = true;
 
   get disabled(): boolean { return this.bool("disabled"); }

@@ -1,4 +1,8 @@
 import { DlElement } from "../element";
+import { dismissOn } from "../element/dismiss";
+import { TypeAhead, isPrintable, navigate } from "../element/keys";
+import { placePopup } from "../element/position";
+import { closePopup, initPopup, isPopupOpen, openPopup } from "../element/popup";
 import html from "./menu.html?raw";
 import css from "./menu.css?raw";
 
@@ -15,7 +19,8 @@ const ITEMS = "dl-menu-item:not([disabled])";
  * Attributes: open, align ("start" or "end", the edge of the trigger the menu lines up with).
  * Keys: Arrow Up/Down, Home and End move between entries, Escape closes and returns to the trigger, Tab closes.
  * Events: dl-toggle, with detail { open }; entries send dl-select, and the menu closes after one.
- * The popup is positioned against the window, so scrolling containers do not clip it.
+ * The popup is drawn in the browser's top layer (so no scrolling container clips it and it stays above dialogs and panels) and is positioned against the window;
+ * it closes when the page scrolls. Typing letters jumps to the next entry that starts with them (type-ahead). Entries can be checkable: see <dl-menu-item>.
  */
 export class DlMenu extends DlElement {
   static override tag = "dl-menu";
@@ -24,6 +29,7 @@ export class DlMenu extends DlElement {
   static override observed = ["open", "align"] as const;
 
   #outside: AbortController | null = null;
+  #ahead = new TypeAhead();
 
   get open(): boolean { return this.bool("open"); }
   set open(on: boolean) { this.setBool("open", on); }
@@ -34,6 +40,7 @@ export class DlMenu extends DlElement {
   close(): void { this.open = false; }
 
   override ready(): void {
+    initPopup(this.$(".popup"));
     this.$(".trigger").addEventListener("click", () => this.toggle());
     this.addEventListener("dl-select", () => { this.close(); this.#trigger()?.focus(); });
     this.$(".popup").addEventListener("keydown", event => this.#onKey(event));
@@ -43,8 +50,8 @@ export class DlMenu extends DlElement {
   }
 
   override update(): void {
-    const popup = this.$(".popup"), wasOpen = !popup.hidden;
-    popup.hidden = !this.open;
+    const popup = this.$(".popup"), wasOpen = isPopupOpen(popup);
+    if (this.open !== wasOpen) { if (this.open) openPopup(popup); else closePopup(popup); }
     this.#trigger()?.setAttribute("aria-haspopup", "menu");
     this.#trigger()?.setAttribute("aria-expanded", String(this.open));
     if (this.open === wasOpen) return;
@@ -53,8 +60,9 @@ export class DlMenu extends DlElement {
       this.#focusItem(0);
       this.#outside = new AbortController();
       const stop = AbortSignal.any([this.#outside.signal, this.signal]);
-      document.addEventListener("pointerdown", event => { if (!event.composedPath().includes(this)) this.close(); }, { signal: stop });
+      dismissOn(this, () => this.close(), stop, { escape: false });
       addEventListener("resize", () => this.close(), { signal: stop });
+      document.addEventListener("scroll", event => { if (!event.composedPath().includes(this)) this.close(); }, { signal: stop, capture: true });
     } else {
       this.#outside?.abort();
       this.#outside = null;
@@ -74,25 +82,21 @@ export class DlMenu extends DlElement {
 
   #onKey(event: KeyboardEvent): void {
     const items = this.#items(), active = (this.getRootNode() as Document | ShadowRoot).activeElement, at = items.findIndex(item => item === active);
-    switch (event.key) {
-      case "ArrowDown": event.preventDefault(); items[(at + 1) % items.length]?.focus(); break;
-      case "ArrowUp": event.preventDefault(); items[(at <= 0 ? items.length : at) - 1]?.focus(); break;
-      case "Home": event.preventDefault(); items[0]?.focus(); break;
-      case "End": event.preventDefault(); items.at(-1)?.focus(); break;
-      case "Escape": event.preventDefault(); this.close(); this.#trigger()?.focus(); break;
-      case "Tab": this.close(); break;
+    const next = navigate({ key: event.key, current: at, count: items.length });
+    if (next !== null) { event.preventDefault(); items[next]?.focus(); return; }
+    if (event.key === "Escape") { event.preventDefault(); this.close(); this.#trigger()?.focus(); }
+    else if (event.key === "Tab") this.close();
+    else if (isPrintable(event)) {
+      event.preventDefault();
+      const found = this.#ahead.search(event.key, items.map(item => item.textContent ?? ""), at);
+      if (found >= 0) items[found]?.focus();
     }
   }
 
   #position(): void {
-    const anchor = this.$(".trigger").getBoundingClientRect(), popup = this.$(".popup");
-    for (const side of ["top", "left", "right", "bottom"] as const) popup.style[side] = "";
-    popup.style.minWidth = `${Math.max(160, anchor.width)}px`;
-    const box = popup.getBoundingClientRect(), gap = 4;
-    const flip = anchor.bottom + gap + box.height > innerHeight && anchor.top - gap - box.height > 0;
-    popup.style.top = `${flip ? anchor.top - gap - box.height : anchor.bottom + gap}px`;
-    if (this.align === "end") popup.style.right = `${Math.max(0, innerWidth - anchor.right)}px`;
-    else popup.style.left = `${Math.max(0, Math.min(anchor.left, innerWidth - box.width))}px`;
+    const trigger = this.$(".trigger"), popup = this.$(".popup");
+    popup.style.minWidth = `${Math.max(160, trigger.getBoundingClientRect().width)}px`;
+    placePopup(popup, trigger, { side: "bottom", align: this.align, gap: 4, margin: 4 });
   }
 }
 

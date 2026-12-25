@@ -1,0 +1,9 @@
+:host { display: inline-block; outline: none; cursor: pointer; }
+.seg { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: calc(var(--dl-control-height) - 2px); padding: 0 14px; border-radius: calc(var(--dl-radius) - 2px); color: var(--dl-muted); white-space: nowrap; user-select: none; }
+:host(:hover) .seg { color: var(--dl-fg); }
+:host([selected]) .seg { background: var(--dl-accent); color: var(--dl-on-accent); font-weight: 600; }
+:host(:focus-visible) .seg { outline: 2px solid var(--dl-accent); outline-offset: 2px; }
+:host([disabled]) { cursor: not-allowed; }
+:host([disabled]) .seg { opacity: 0.45; }
+.badge { min-width: 16px; padding: 0 5px; border-radius: 9px; background: var(--dl-danger); color: var(--dl-on-danger); font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; }
+:host([selected]) .badge { background: var(--dl-on-accent); color: var(--dl-accent); }

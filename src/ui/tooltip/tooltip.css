@@ -1,0 +1,8 @@
+:host { display: contents; }
+.tip {
+  position: fixed; inset: auto; margin: 0; width: max-content; max-width: min(20em, calc(100vw - 16px)); overflow: visible;
+  padding: 4px 8px; background: var(--dl-panel); color: var(--dl-fg); border: 1px solid var(--dl-line); border-radius: 6px;
+  box-shadow: var(--dl-shadow); font-size: 13px; line-height: 1.4; pointer-events: none;
+}
+.tip[data-fallback] { z-index: 1000; }
+.tip[data-fallback]:not([data-open]) { display: none; }

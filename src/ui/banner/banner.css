@@ -5,13 +5,11 @@
 }
 :host([level="warn"]) .banner { border-left-color: var(--dl-warn); }
 :host([level="error"]) .banner { border-left-color: var(--dl-danger); }
-.icon { flex: none; }
+.icon { flex: none; color: var(--dl-accent); }
+:host([level="warn"]) .icon { color: var(--dl-warn); }
+:host([level="error"]) .icon { color: var(--dl-danger); }
 .text { flex: 1; min-width: 0; }
 .title { display: block; }
 .title:empty { display: none; }
 .message { color: var(--dl-muted); font-size: 14px; }
-.close {
-  flex: none; background: transparent; color: var(--dl-muted); border: 0; border-radius: var(--dl-radius);
-  min-width: 32px; min-height: 32px; font: inherit; cursor: pointer;
-}
-.close:hover { color: var(--dl-fg); }
+.close { flex: none; }

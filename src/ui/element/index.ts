@@ -91,6 +91,9 @@ export class DlElement extends HTMLElement {
   /** An observed attribute changed (only after the element has rendered). */
   attributeChanged(_name: string, _oldValue: string | null, _newValue: string | null): void { this.update(); }
 
+  /** True once the template is in the shadow root (so $() and the shadow DOM can be used). */
+  get rendered(): boolean { return this.#rendered; }
+
   /** Aborted when the element leaves the page: pass it to addEventListener on the document or window so listeners are removed. */
   get signal(): AbortSignal {
     this.#abort ??= new AbortController();

@@ -1,0 +1,6 @@
+.box { padding: 0 4px 0 0; }
+::slotted([slot="start"]) { margin-left: 12px; }
+::slotted([slot="end"]) { margin-right: 8px; }
+input::-webkit-search-cancel-button { display: none; }
+.clear { flex: none; width: 32px; height: 32px; padding: 0; background: transparent; color: var(--dl-muted); border: 0; border-radius: 50%; cursor: pointer; }
+.clear:hover { color: var(--dl-fg); }

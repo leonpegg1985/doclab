@@ -1,9 +1,9 @@
 import { DlElement } from "../element";
+import { navigate } from "../element/keys";
+import { uid } from "../element/id";
 import type { DlTab } from "../tab";
 import html from "./tabs.html?raw";
 import css from "./tabs.css?raw";
-
-let counter = 0;
 
 /**
  * <dl-tabs selected="models">
@@ -49,7 +49,7 @@ export class DlTabs extends DlElement {
 
     const list = this.$(".list");
     list.replaceChildren(...tabs.map((tab, i) => {
-      tab.id ||= `dl-tab-${++counter}`;
+      tab.id ||= uid("tab");
       const button = document.createElement("button");
       button.type = "button";
       button.className = "tab";
@@ -75,14 +75,11 @@ export class DlTabs extends DlElement {
   }
 
   #onKey(event: KeyboardEvent): void {
-    const buttons = this.$$<HTMLButtonElement>("button.tab").filter(b => !b.disabled);
-    const at = buttons.findIndex(b => b.dataset.name === this.#current);
-    const go = (i: number) => { event.preventDefault(); this.#choose(buttons[(i + buttons.length) % buttons.length]!.dataset.name ?? "", true); };
-    if (!buttons.length) return;
-    if (event.key === "ArrowRight") go(at + 1);
-    else if (event.key === "ArrowLeft") go(at - 1);
-    else if (event.key === "Home") go(0);
-    else if (event.key === "End") go(buttons.length - 1);
+    const buttons = this.$$<HTMLButtonElement>("button.tab"), at = buttons.findIndex(b => b.dataset.name === this.#current);
+    const next = navigate({ key: event.key, current: at, count: buttons.length, orientation: "horizontal", isDisabled: i => buttons[i]!.disabled });
+    if (next === null || next === at) { if (next !== null) event.preventDefault(); return; }
+    event.preventDefault();
+    this.#choose(buttons[next]!.dataset.name ?? "", true);
   }
 }
 

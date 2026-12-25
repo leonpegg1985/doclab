@@ -1,0 +1,14 @@
+:host { display: contents; }
+.stack {
+  position: fixed; inset: auto; margin: 0; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  display: flex; flex-direction: column; gap: 8px; width: min(100vw, 400px); max-height: 100vh; overflow: visible;
+  background: transparent; border: 0; color: inherit; pointer-events: none;
+  bottom: 0; right: 0;
+}
+.stack[data-fallback] { z-index: 1100; }
+.stack[data-fallback]:not([data-open]) { display: none; }
+:host([position="bottom-start"]) .stack { right: auto; left: 0; }
+:host([position="bottom"]) .stack { right: auto; left: 50%; transform: translateX(-50%); }
+:host([position^="top"]) .stack { bottom: auto; top: 0; flex-direction: column-reverse; }
+:host([position="top-start"]) .stack { right: auto; left: 0; }
+:host([position="top"]) .stack { right: auto; left: 50%; transform: translateX(-50%); }

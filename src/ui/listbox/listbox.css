@@ -1,0 +1,14 @@
+:host { display: block; }
+.lb { display: flex; flex-direction: column; gap: 6px; }
+.list { max-height: var(--dl-listbox-max-height, 50vh); overflow: auto; overscroll-behavior: contain; outline: none; border-radius: var(--dl-radius); }
+.list:focus-visible { outline: 2px solid var(--dl-accent); }
+.opt { display: flex; align-items: baseline; gap: 10px; padding: 8px 10px; border-radius: 6px; cursor: pointer; }
+.opt.active { background: color-mix(in srgb, var(--dl-accent) 18%, transparent); }
+.opt[aria-selected="true"] { box-shadow: inset 3px 0 0 var(--dl-accent); }
+.opt[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+.text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desc { display: block; color: var(--dl-muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.hint { flex: none; color: var(--dl-muted); font-size: 12px; }
+mark { background: none; color: var(--dl-accent); font-weight: 700; }
+.group { padding: 8px 10px 2px; color: var(--dl-muted); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+.empty { padding: 12px; color: var(--dl-muted); text-align: center; }

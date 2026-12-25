@@ -1,0 +1,17 @@
+:host { position: fixed; inset: 0; z-index: 1000; display: block; transition: opacity 0.3s; }
+:host([contained]) { position: absolute; }
+:host([done]) { opacity: 0; pointer-events: none; }
+.splash { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--dl-bg); }
+.card { width: min(86vw, 340px); text-align: center; }
+.logo { display: flex; justify-content: center; }
+.logo:not(.has-logo) { display: none; }
+::slotted([slot="logo"]) { width: 72px; height: 72px; border-radius: 18px; }
+.title { margin: 12px 0 4px; font-size: 22px; font-weight: 650; letter-spacing: 0.2px; }
+.title:empty { display: none; }
+.bar { margin: 16px 0 10px; --dl-progress-height: 6px; }
+.text { min-height: 36px; font-size: 13px; line-height: 1.4; color: var(--dl-muted); overflow-wrap: anywhere; }
+:host([state="fail"]) .text { color: color-mix(in srgb, var(--dl-danger) 70%, white); }
+:host([state="warn"]) .text { color: var(--dl-warn); }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--dl-gap); margin-top: 10px; }
+.actions:not(.has-actions) { display: none; }
+@media (prefers-reduced-motion: reduce) { :host { transition: none; } }

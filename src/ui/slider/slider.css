@@ -1,0 +1,5 @@
+.box { display: flex; align-items: center; gap: 12px; min-height: var(--dl-control-height); }
+.range { flex: 1; min-width: 0; margin: 0; accent-color: var(--dl-accent); cursor: pointer; }
+.range:disabled { cursor: not-allowed; opacity: 0.5; }
+.out { flex: none; min-width: 3.5em; text-align: right; color: var(--dl-muted); font-variant-numeric: tabular-nums; }
+:host([invalid]) .range { outline: 1px solid var(--dl-danger); }

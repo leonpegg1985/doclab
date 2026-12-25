@@ -1,0 +1,27 @@
+:host { display: block; outline: none; }
+.row {
+  display: flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 8px 0 calc(8px + var(--dl-level, 0) * var(--dl-tree-indent, 16px));
+  border-radius: 6px; color: var(--dl-fg); cursor: pointer; user-select: none;
+}
+.row:hover { background: rgba(110, 168, 255, 0.1); }
+:host([selected]) > .row { background: rgba(110, 168, 255, 0.2); }
+:host(:focus-visible) > .row { outline: 2px solid var(--dl-accent); outline-offset: -2px; }
+:host([disabled]) > .row { opacity: 0.45; cursor: not-allowed; }
+.chev { flex: none; width: 16px; text-align: center; color: var(--dl-muted); transition: transform 0.12s; visibility: hidden; }
+:host([data-branch]) > .row .chev { visibility: visible; }
+:host([expanded][data-branch]) > .row .chev { transform: rotate(90deg); }
+.icon { flex: none; }
+.icon[hidden] { display: none; }
+.label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.count { flex: none; color: var(--dl-muted); font-size: 12px; }
+.actions { flex: none; display: none; }
+.row:hover .actions, :host(:focus-within) > .row .actions { display: flex; }
+.children { display: none; }
+:host([expanded]) > .children { display: block; }
+@media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
+
+/* drag and drop (the tree marks the target and the item being dragged) */
+:host([data-drop="before"]) > .row { box-shadow: inset 0 2px 0 var(--dl-accent); }
+:host([data-drop="after"]) > .row { box-shadow: inset 0 -2px 0 var(--dl-accent); }
+:host([data-drop="inside"]) > .row { background: color-mix(in srgb, var(--dl-accent) 25%, transparent); outline: 1px dashed var(--dl-accent); outline-offset: -1px; }
+:host([dragging]) > .row { opacity: 0.45; }

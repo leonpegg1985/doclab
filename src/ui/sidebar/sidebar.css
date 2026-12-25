@@ -1,0 +1,48 @@
+:host {
+  --dl-sidebar-width: 310px;
+  --dl-sidebar-head: 52px;
+  --dl-sidebar-pad: 12px;
+  display: block; flex: none;
+}
+.pane {
+  display: flex; flex-direction: column; overflow: auto; overscroll-behavior: contain;
+  background: var(--dl-panel); color: var(--dl-fg);
+  /* the pane scrolls as a whole: the header sticks to its top and the footer to its bottom */
+  --dl-sticky-top: calc(var(--dl-sidebar-head) + env(safe-area-inset-top));
+  --dl-section-gutter: var(--dl-sidebar-pad);
+}
+.head {
+  position: sticky; top: 0; z-index: 4; flex: none;
+  display: flex; align-items: center; gap: var(--dl-gap);
+  height: calc(var(--dl-sidebar-head) + env(safe-area-inset-top)); padding: env(safe-area-inset-top) var(--dl-sidebar-pad) 0;
+  background: var(--dl-panel); border-bottom: 1px solid var(--dl-line);
+}
+.title { flex: 1; min-width: 0; margin: 0; font-size: 16px; font-weight: 700; }
+.close {
+  flex: none; min-width: 36px; min-height: 36px; padding: 0;
+  background: transparent; color: var(--dl-muted); border: 1px solid transparent; border-radius: var(--dl-radius); font: inherit; cursor: pointer;
+}
+.close:hover { color: var(--dl-fg); border-color: var(--dl-line); }
+.content { flex: 1 0 auto; padding: 0 var(--dl-sidebar-pad); }
+.foot {
+  position: sticky; bottom: 0; z-index: 4; flex: none;
+  padding: 10px var(--dl-sidebar-pad) max(env(safe-area-inset-bottom), 8px);
+  background: var(--dl-panel); border-top: 1px solid var(--dl-line);
+}
+
+/* wide screens: a column of the page layout */
+:host([data-mode="column"]) { width: var(--dl-sidebar-width); }
+:host([data-mode="column"]) .pane { height: 100%; }
+:host([data-mode="column"]) .close { display: none; }
+:host([data-mode="column"][side="end"]) .pane { border-left: 1px solid var(--dl-line); }
+:host([data-mode="column"]:not([side="end"])) .pane { border-right: 1px solid var(--dl-line); }
+
+/* narrow screens: a drawer that slides in over the page */
+:host([data-mode="drawer"]) .pane {
+  position: fixed; top: 0; bottom: 0; z-index: 30; width: min(88vw, 340px);
+  left: 0; transform: translateX(-104%); border-right: 1px solid var(--dl-line); transition: transform 0.22s ease;
+}
+:host([data-mode="drawer"][side="end"]) .pane { left: auto; right: 0; transform: translateX(104%); border-right: 0; border-left: 1px solid var(--dl-line); }
+:host([data-mode="drawer"][open]) .pane { transform: none; box-shadow: 0 0 40px rgba(0, 0, 0, 0.6); }
+.scrim { position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, 0.55); }
+@media (prefers-reduced-motion: reduce) { :host([data-mode="drawer"]) .pane { transition: none; } }

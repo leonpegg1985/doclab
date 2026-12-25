@@ -1,0 +1,9 @@
+<div class="composer" part="composer">
+  <div class="opts" part="options" role="group" aria-label="Options" hidden><slot name="options"></slot></div>
+  <div class="row" part="row">
+    <dl-textarea class="q" part="input" rows="1" autogrow max-rows="6" enter="submit" enterkeyhint="send"></dl-textarea>
+    <dl-icon-button class="optsBtn" part="options-button" icon="settings" label="Options" aria-haspopup="true" aria-expanded="false" hidden></dl-icon-button>
+    <dl-button class="send" part="send" variant="primary">Send</dl-button>
+    <dl-button class="stop" part="stop" hidden>Stop</dl-button>
+  </div>
+</div>

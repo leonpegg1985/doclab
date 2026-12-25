@@ -1,0 +1,11 @@
+:host { display: flex; align-items: center; gap: var(--dl-gap); --c: var(--dl-accent); }
+:host([variant="ok"]) { --c: var(--dl-ok); }
+:host([variant="warn"]) { --c: var(--dl-warn); }
+:host([variant="danger"]) { --c: var(--dl-danger); }
+:host([data-complete]) { --c: var(--dl-ok); }
+.track { position: relative; flex: 1; min-width: 0; height: var(--dl-progress-height, 8px); background: var(--dl-line); border-radius: 999px; overflow: hidden; }
+.bar { height: 100%; width: 0; background: var(--c); border-radius: inherit; transition: width 0.2s ease, background 0.2s; }
+:host(:not([value])) .bar { position: absolute; width: 40%; animation: slide 1.3s ease-in-out infinite; }
+.out { flex: none; min-width: 3.2em; text-align: right; color: var(--dl-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+@keyframes slide { 0% { left: -40%; } 100% { left: 100%; } }
+@media (prefers-reduced-motion: reduce) { .bar { transition: none; } :host(:not([value])) .bar { animation-duration: 3s; } }

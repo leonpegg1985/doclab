@@ -1,0 +1,74 @@
+[data-dl-theme="dark"], [data-dl-theme="light"], [data-dl-theme="system"] {
+  --dl-theme-bg: #0f1115;
+  --dl-theme-panel: #171a21;
+  --dl-theme-line: #2a2f3a;
+  --dl-theme-fg: #e6e8ee;
+  --dl-theme-muted: #8b93a5;
+  --dl-theme-accent: #6ea8ff;
+  --dl-theme-danger: #ff6b6b;
+  --dl-theme-warn: #f5b942;
+  --dl-theme-ok: #4cc38a;
+  --dl-theme-on-accent: #08101f;
+  --dl-theme-code-bg: #0a0c10;
+  --dl-theme-on-danger: #1b0a0a;
+  --dl-theme-on-warn: #000000;
+  --dl-theme-code-keyword: #ff9ac1;
+  --dl-theme-code-string: #9ece6a;
+  --dl-theme-code-number: #e0af68;
+  --dl-theme-code-literal: #bb9af7;
+  --dl-theme-code-tag: #7aa2f7;
+  --dl-theme-code-attr: #e0af68;
+  --dl-theme-code-variable: #7dcfff;
+  --dl-theme-scheme: dark;
+  color-scheme: dark;
+}
+[data-dl-theme="light"] {
+  --dl-theme-bg: #f5f7fb;
+  --dl-theme-panel: #ffffff;
+  --dl-theme-line: #9aa8bb;
+  --dl-theme-fg: #172235;
+  --dl-theme-muted: #4e5e74;
+  --dl-theme-accent: #1858b1;
+  --dl-theme-danger: #b42336;
+  --dl-theme-warn: #895600;
+  --dl-theme-ok: #177047;
+  --dl-theme-on-accent: #ffffff;
+  --dl-theme-code-bg: #edf2f9;
+  --dl-theme-on-danger: #ffffff;
+  --dl-theme-on-warn: #ffffff;
+  --dl-theme-code-keyword: #932353;
+  --dl-theme-code-string: #326516;
+  --dl-theme-code-number: #844800;
+  --dl-theme-code-literal: #6941a5;
+  --dl-theme-code-tag: #1858b1;
+  --dl-theme-code-attr: #844800;
+  --dl-theme-code-variable: #00657e;
+  --dl-theme-scheme: light;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  [data-dl-theme="system"] {
+  --dl-theme-bg: #f5f7fb;
+  --dl-theme-panel: #ffffff;
+  --dl-theme-line: #9aa8bb;
+  --dl-theme-fg: #172235;
+  --dl-theme-muted: #4e5e74;
+  --dl-theme-accent: #1858b1;
+  --dl-theme-danger: #b42336;
+  --dl-theme-warn: #895600;
+  --dl-theme-ok: #177047;
+  --dl-theme-on-accent: #ffffff;
+  --dl-theme-code-bg: #edf2f9;
+  --dl-theme-on-danger: #ffffff;
+  --dl-theme-on-warn: #ffffff;
+  --dl-theme-code-keyword: #932353;
+  --dl-theme-code-string: #326516;
+  --dl-theme-code-number: #844800;
+  --dl-theme-code-literal: #6941a5;
+  --dl-theme-code-tag: #1858b1;
+  --dl-theme-code-attr: #844800;
+  --dl-theme-code-variable: #00657e;
+  --dl-theme-scheme: light;
+  color-scheme: light;
+  }
+}

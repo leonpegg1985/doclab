@@ -1,0 +1,2 @@
+:host { display: inline-flex; align-items: center; gap: var(--dl-gap); }
+.names { color: var(--dl-muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 16em; }

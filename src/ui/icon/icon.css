@@ -1,0 +1,6 @@
+:host { display: inline-flex; flex: none; width: var(--dl-icon-size, 1.25em); height: var(--dl-icon-size, 1.25em); vertical-align: -0.25em; color: inherit; }
+svg { width: 100%; height: 100%; overflow: visible; }
+:host([flip]) svg { transform: scaleX(-1); }
+:host([spin]) svg { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { :host([spin]) svg { animation-duration: 3s; } }

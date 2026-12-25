@@ -1,0 +1,16 @@
+details { border-bottom: 1px solid var(--dl-line); }
+/* The title sticks under whatever is fixed above it (--dl-sticky-top, set by dl-sidebar) until the section has scrolled past.
+   --dl-section-gutter is the side padding of the container, so the title's background reaches both edges. */
+summary {
+  position: sticky; top: var(--dl-sticky-top, 0); z-index: 2;
+  display: flex; align-items: center; gap: var(--dl-gap); min-height: 46px;
+  margin: 0 calc(-1 * var(--dl-section-gutter, 0px)); padding: 0 var(--dl-section-gutter, 0px);
+  background: var(--dl-section-bg, var(--dl-panel)); font-weight: 600; font-size: 14px; list-style: none; cursor: pointer;
+}
+summary::-webkit-details-marker { display: none; }
+details[open] > summary { border-bottom: 1px solid var(--dl-line); }
+.title { flex: 1; min-width: 0; }
+.chev { margin-left: auto; color: var(--dl-muted); transition: transform 0.15s; }
+details[open] .chev { transform: rotate(90deg); }
+.body { padding: 8px 0 12px; }
+@media (prefers-reduced-motion: reduce) { .chev { transition: none; } }

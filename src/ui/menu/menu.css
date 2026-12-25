@@ -1,8 +1,9 @@
 :host { display: inline-block; }
 .trigger { display: inline-block; }
 .popup {
-  position: fixed; z-index: 1000; min-width: 160px; max-width: min(92vw, 360px); max-height: 70vh; overflow: auto; padding: 4px;
+  position: fixed; inset: auto; margin: 0; z-index: 1000; min-width: 160px; width: max-content; max-width: min(92vw, 360px); max-height: 70vh; overflow: auto; padding: 4px;
   background: var(--dl-panel); color: var(--dl-fg);
   border: 1px solid var(--dl-line); border-radius: 10px; box-shadow: var(--dl-shadow);
 }
 ::slotted(hr) { border: 0; border-top: 1px solid var(--dl-line); margin: 4px 0; }
+.popup[data-fallback]:not([data-open]) { display: none; }

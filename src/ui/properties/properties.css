@@ -1,0 +1,11 @@
+:host { display: block; }
+.props { display: grid; gap: 8px; }
+.row { display: grid; grid-template-columns: minmax(6em, 28%) 8.5em minmax(0, 1fr) auto; gap: 6px; align-items: start; }
+.row > * { min-width: 0; }
+@media (max-width: 560px) {
+  .row { grid-template-columns: minmax(0, 1fr) 8.5em auto; }
+  .row .val { grid-column: 1 / -1; grid-row: 2; }
+}
+.add { margin-top: 8px; }
+.add[hidden] { display: none; }
+.empty { color: var(--dl-muted); font-size: 13px; }

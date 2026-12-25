@@ -1,0 +1,13 @@
+:host { display: inline-block; --c: var(--dl-muted); vertical-align: middle; }
+:host([variant="accent"]) { --c: var(--dl-accent); }
+:host([variant="ok"]) { --c: var(--dl-ok); }
+:host([variant="warn"]) { --c: var(--dl-warn); }
+:host([variant="danger"]) { --c: var(--dl-danger); }
+.tag {
+  display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; max-width: 100%;
+  color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 38%, transparent);
+  border-radius: 999px; font-size: 12px; line-height: 1.5; white-space: nowrap;
+}
+.text { overflow: hidden; text-overflow: ellipsis; }
+.x { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin-right: -4px; padding: 0; background: transparent; color: inherit; border: 0; border-radius: 50%; cursor: pointer; }
+.x:hover { background: color-mix(in srgb, var(--c) 25%, transparent); }

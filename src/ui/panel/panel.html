@@ -1,0 +1,12 @@
+<dialog part="dialog" aria-labelledby="title">
+  <div class="frame" part="frame">
+    <header class="head" part="head">
+      <h2 id="title" class="title" part="title"><slot name="title"><span class="heading"></span></slot></h2>
+      <slot name="actions"></slot>
+      <dl-icon-button class="close" part="close" icon="close" label="Close"></dl-icon-button>
+    </header>
+    <div class="toolbar" part="toolbar"><slot name="toolbar"></slot></div>
+    <div class="body" part="body"><slot></slot></div>
+    <footer class="foot" part="footer"><slot name="footer"></slot></footer>
+  </div>
+</dialog>

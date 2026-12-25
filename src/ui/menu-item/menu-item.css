@@ -8,3 +8,7 @@
 :host([danger]) .item { color: var(--dl-danger); }
 :host([disabled]) .item { opacity: 0.45; cursor: not-allowed; }
 :host([disabled]:hover) .item { background: transparent; }
+.check { display: none; flex: none; width: 14px; align-items: center; justify-content: center; color: var(--dl-accent); }
+:host([type]) .check { display: inline-flex; }
+.check dl-icon { visibility: hidden; }
+:host([checked]) .check dl-icon { visibility: visible; }

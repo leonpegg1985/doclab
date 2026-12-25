@@ -1,0 +1,2 @@
+/* The generic <dl-form-element> shows its content as it is. Controls bring their own styles; shared control styles are in element/global.css. */
+:host { display: inline-block; }

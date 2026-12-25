@@ -1,0 +1,22 @@
+:host { display: block; margin: 8px 0; }
+.msg { padding: 10px 12px; background: var(--dl-panel); color: var(--dl-fg); border-radius: 12px; overflow-wrap: anywhere; }
+:host([author="user"]) .msg { background: var(--dl-bg); border-left: 3px solid var(--dl-accent); }
+:host([author="error"]) .msg { border-left: 3px solid var(--dl-danger); }
+:host([author="system"]) .msg { color: var(--dl-muted); font-size: 14px; }
+.plain { white-space: pre-wrap; }
+.think { margin-bottom: 6px; color: var(--dl-muted); font-size: 13px; }
+.think summary { cursor: pointer; }
+.think-text { margin-top: 4px; white-space: pre-wrap; }
+.live { margin-bottom: 6px; color: var(--dl-muted); font-size: 13px; }
+.live::after { content: ""; animation: dots 1.2s steps(4, end) infinite; }
+@keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75%, 100% { content: "..."; } }
+.caret { color: var(--dl-accent); animation: blink 1s steps(2, start) infinite; }
+@keyframes blink { to { visibility: hidden; } }
+.sources { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 13px; }
+.source { padding: 0; background: none; border: 0; color: var(--dl-accent); font: inherit; text-decoration: none; cursor: pointer; }
+.source:hover { text-decoration: underline; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.actions:not(.has-actions) { display: none; }
+:host([flash]) .msg { animation: flash 1.7s ease; }
+@keyframes flash { 0%, 30% { box-shadow: 0 0 0 2px var(--dl-accent); } 100% { box-shadow: 0 0 0 2px transparent; } }
+@media (prefers-reduced-motion: reduce) { .live::after, .caret, :host([flash]) .msg { animation: none; } .live::after { content: "…"; } }

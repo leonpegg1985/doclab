@@ -1,0 +1,10 @@
+:host { display: block; height: var(--dl-graph-height, 300px); min-height: 120px; }
+.wrap { position: relative; width: 100%; height: 100%; }
+canvas { display: block; width: 100%; height: 100%; background: var(--dl-bg); border: 1px solid var(--dl-line); border-radius: var(--dl-radius); }
+/* a keyboard and screen reader version of the picture */
+.nodes { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); list-style: none; }
+.nodes button:focus-visible { outline: none; }
+:host(:focus-within) canvas { outline: 2px solid var(--dl-accent); }
+.controls { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; gap: 4px; }
+:host([no-zoom]) .controls, :host([no-controls]) .controls { display: none; }
+:host(:not([no-zoom])) canvas { cursor: grab; touch-action: none; }

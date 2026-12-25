@@ -1,0 +1,9 @@
+.field { display: grid; gap: 4px; margin: 8px 0; }
+.label { font-size: 13px; font-weight: 600; color: var(--dl-fg); }
+.label:has(.text:empty) { display: none; }
+.req { color: var(--dl-danger); }
+.help { font-size: 12px; color: var(--dl-muted); }
+.error { font-size: 12px; color: var(--dl-danger); }
+.help:empty, .error:empty { display: none; }
+:host([inline]) .field { grid-template-columns: minmax(8em, 30%) 1fr; align-items: center; column-gap: 12px; }
+:host([inline]) .help, :host([inline]) .error { grid-column: 2; }

@@ -1,0 +1,4 @@
+.box { position: relative; }
+select { appearance: none; -webkit-appearance: none; padding-right: 32px; cursor: pointer; text-overflow: ellipsis; }
+select option, select optgroup { background: var(--dl-panel); color: var(--dl-fg); }
+.caret { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--dl-muted); pointer-events: none; }

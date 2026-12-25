@@ -1,0 +1,6 @@
+:host { display: inline-flex; flex: none; width: var(--dl-spinner-size, 1.5em); height: var(--dl-spinner-size, 1.5em); vertical-align: middle; color: var(--dl-accent); }
+svg { width: 100%; height: 100%; animation: turn 0.9s linear infinite; }
+.rail { stroke: var(--dl-line); }
+.arc { stroke: currentColor; }
+@keyframes turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { svg { animation-duration: 2.4s; } }

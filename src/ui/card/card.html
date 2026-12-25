@@ -1,0 +1,13 @@
+<article class="card" part="card">
+  <div class="head" part="head">
+    <div class="icon" part="icon"><slot name="icon"></slot></div>
+    <div class="titles">
+      <div class="title" part="title"><slot name="title"><span class="heading"></span></slot></div>
+      <div class="sub" part="description"><slot name="subtitle"><span class="description"></span></slot></div>
+    </div>
+    <div class="actions" part="actions"><slot name="actions"></slot></div>
+  </div>
+  <div class="tags" part="tags"><slot name="tags"></slot></div>
+  <div class="body" part="body"><slot></slot></div>
+  <div class="foot" part="footer"><slot name="footer"></slot></div>
+</article>
