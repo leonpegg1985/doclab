@@ -15,12 +15,12 @@ export function openModelEditor() {
   closeDrawers();
   state.meDraft = state.models.filter(m => !m.ext).map(m => ({ label: m.label, id: m.id, thinking: !!m.thinking, pair: m.pair || "" }));
   state.meSnap = JSON.stringify(meClean());
-  $("mePanel").hidden = false;
+  $("mePanel").show();
   renderModelEditor();
 }
 export async function closeModelEditor(force = false) {
   if (!force && meDirty() && !(await ask({ title: "Discard changes?", message: "Your edits to the model list haven't been saved.", ok: "Discard", danger: true }))) return;
-  $("mePanel").hidden = true;
+  $("mePanel").close();
 }
 function fillPair(sel, i) {
   const cur = state.meDraft[i].pair || "";

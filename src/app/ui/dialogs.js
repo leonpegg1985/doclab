@@ -55,6 +55,9 @@ export function showMenu(items, x, y) {
     b.onclick = () => { hideMenu(); it.run(); };
     m.append(b);
   }
+  // a modal panel makes everything outside it unusable, so the menu goes inside the top-most open panel
+  const home = [...document.querySelectorAll("dl-panel")].filter(p => p.open).at(-1) ?? $("app");
+  if (m.parentElement !== home) home.append(m);
   m.hidden = false;
   const r = m.getBoundingClientRect();
   m.style.left = Math.max(8, Math.min(x, innerWidth - r.width - 8)) + "px";

@@ -1,18 +1,9 @@
 import { $, mkEl } from "../../core/dom.js";
 import { closeEditor, openEditor, saveEditor, setMode, setPreview, updatePreview, updateRawState } from "./editor.js";
-import { renderPropForm, touchProps } from "./properties.js";
 import { ed, markDirty } from "./state.js";
 import { edTa, insertLink, prefixLines, touchedInput, wrapSel } from "./toolbar.js";
 import { state } from "../../state.js";
 
-$("edAddProp").onclick = () => {
-  let k = "property", n = 1;
-  while (Object.hasOwn(ed.meta, k)) k = `property${++n}`;
-  ed.meta[k] = "";
-  touchProps(); renderPropForm();
-  const ins = [...$("edPropList").querySelectorAll(".pf input[list]")];
-  ins.at(-1)?.focus(); ins.at(-1)?.select();
-};
 [
   ["B", "Bold (Ctrl+B)", () => wrapSel("**", "**", "bold")],
   ["I", "Italic (Ctrl+I)", () => wrapSel("*", "*", "italic")],

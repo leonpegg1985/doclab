@@ -11,8 +11,11 @@ import { state } from "../state.js";
 import { ask, showMenu } from "../ui/dialogs.js";
 import { closeDrawers } from "../ui/drawers.js";
 
-export function openChats() { closeDrawers(); $("chatSearch").value = ""; $("chatPanel").hidden = false; renderChatList(); }
-export function closeChats() { $("chatPanel").hidden = true; }
+/** Opens the chat history panel with an empty search and the list drawn. */
+export function openChats() { closeDrawers(); $("chatSearch").value = ""; $("chatPanel").show(); renderChatList(); }
+/** Closes the chat history panel. */
+export function closeChats() { $("chatPanel").close(); }
+/** Draws the saved chats, newest first, filtered by the search box (`chatText`); each row opens its chat, and its ⋯ menu offers rename, project, export and delete. */
 export async function renderChatList() {
   const all = await chatsAll();
   const q = $("chatSearch").value.trim().toLowerCase();
@@ -40,6 +43,14 @@ export async function renderChatList() {
     box.append(row);
   }
 }
+/**
+ * Saves text as a file by clicking a temporary link.
+ * @param {string} name The file name.
+ * @param {string} text The contents.
+ * @param {string} [type] The MIME type. Default `"application/json"`.
+ * @example
+ * download(`${slugify(chat.title)}.md`, chatToMarkdown(chat), "text/markdown");
+ */
 export function download(name, text, type = "application/json") {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([text], { type }));
@@ -47,7 +58,9 @@ export function download(name, text, type = "application/json") {
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
+/** Today's date as `YYYY-MM-DD`, for file names such as `doclab-chats-2026-12-25.json`. */
 export const stamp = () => new Date().toISOString().slice(0, 10);
+/** The chat on screen when `c` is the same chat (it may have unsaved changes the stored copy lacks), otherwise `c` itself. */
 export const live = c => (c.id === chat.id ? chat : c);
 function chatMenuItems(c0) {
   const c = live(c0);

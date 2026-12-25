@@ -7,7 +7,10 @@ import { askPermission, clearHandle, loadHandle, permissionOf, saveHandle, suppo
 import { hashStr } from "./chunking.js";
 import { refresh } from "./library.js";
 
-// status: "browser" | "connected" | "needs-permission" | "missing" | "unsupported"
+/**
+ * Where pages are kept and how that is going: `mode` (`"browser"` or `"folder"`, the user's choice, remembered), `status`
+ * (`"browser"`, `"connected"`, `"needs-permission"`, `"missing"` or `"unsupported"`), the folder's `name`, its `handle` and `store`, and `checkedAt` (last rescan time).
+ */
 export const folder = { mode: localStorage.docStore === "folder" ? "folder" : "browser", status: "browser", name: localStorage.docFolderName || "", handle: null, store: null, checkedAt: 0 };
 
 const notConnected = () => { throw new Error("The document folder isn't connected. Open Settings → Document storage and reconnect it."); };
@@ -20,7 +23,11 @@ function attach(handle) {
   return folder.store;
 }
 
-// Called once at start-up, before the pages are loaded
+/**
+ * Called once at start-up before the pages are loaded. In folder mode it reopens the remembered folder when the browser still allows it; otherwise it sets `status`
+ * so the app can ask the user to reconnect. While folder mode is on, the browser's own copy is never used as a fallback, so pages cannot be silently saved to the wrong place.
+ * @returns {Promise<void>}
+ */
 export async function initFolderStorage() {
   if (folder.mode !== "folder") return;
   setDocBackend(OFFLINE);                 // never fall back to the browser copy while the folder is the place for pages
@@ -31,7 +38,13 @@ export async function initFolderStorage() {
   if (await permissionOf(folder.handle) === "granted") attach(folder.handle); else folder.status = "needs-permission";
 }
 
-// Use `handle` (a folder the user picked) for pages. With copy, pages from the browser that the folder doesn't already have are written to it.
+/**
+ * Starts keeping pages in a folder the user picked: asks for permission, optionally copies the browser's pages that the folder lacks into it, remembers the choice and reloads.
+ * @param {FileSystemDirectoryHandle} handle
+ * @param {{ copy?: boolean }} [options] `copy` (default true) writes the browser's pages into the folder first.
+ * @returns {Promise<{ copied: number, skipped: number, found: number }>} Pages written, pages the folder already had, pages found in the folder.
+ * @throws {Error} When permission is refused.
+ */
 export async function connectFolder(handle, { copy = true } = {}) {
   if (await permissionOf(handle) !== "granted" && await askPermission(handle) !== "granted") throw new Error("Permission to use the folder was not given.");
   const store = createFolderStore(handle, { hash: hashStr });
@@ -53,7 +66,10 @@ export async function connectFolder(handle, { copy = true } = {}) {
   return { copied, skipped, found: inFolder.size };
 }
 
-// Asks the browser to allow the remembered folder again. Must be called from a click.
+/**
+ * Asks the browser to allow the remembered folder again (after a restart). Must run from a click.
+ * @returns {Promise<boolean>} Whether it is connected now.
+ */
 export async function reconnectFolder() {
   if (!folder.handle || await askPermission(folder.handle) !== "granted") return false;
   attach(folder.handle);
@@ -61,7 +77,11 @@ export async function reconnectFolder() {
   return true;
 }
 
-// Go back to the browser's database. With copy, the folder's pages are first written into it (replacing pages of the same name).
+/**
+ * Goes back to the browser's database. With `copy` (default) the folder's pages are first written into it, replacing pages of the same name.
+ * @param {{ copy?: boolean }} [options]
+ * @returns {Promise<{ copied: number }>}
+ */
 export async function useBrowserStorage({ copy = true } = {}) {
   let copied = 0;
   if (copy && folder.status === "connected") {
@@ -77,7 +97,11 @@ export async function useBrowserStorage({ copy = true } = {}) {
   return { copied };
 }
 
-// Pick up files that were added or edited outside the app. A change check only compares file sizes and dates.
+/**
+ * Picks up files added or edited outside the app by reloading the library. The cheap check compares only file sizes and dates.
+ * @param {{ onlyIfChanged?: boolean }} [options] With `onlyIfChanged`, reload only when that check finds a difference.
+ * @returns {Promise<boolean>} Whether it reloaded.
+ */
 export async function rescanFolder({ onlyIfChanged = false } = {}) {
   if (folder.status !== "connected") return false;
   folder.checkedAt = Date.now();

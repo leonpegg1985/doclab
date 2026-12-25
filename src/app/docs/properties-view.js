@@ -29,6 +29,12 @@ function valueNode(k, v) {
   if (isUrl(v)) { const a = mkEl("a", "", v); a.href = v; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
   return mkEl("span", "", String(v));
 }
+/**
+ * The read-only "Properties" block shown above a page: one row per property, as a collapsible section (its open state is remembered). Lists become chips that search the library
+ * (a tag searches `#tag`, another list searches `key:value`), web addresses become links, booleans a disabled checkbox, objects JSON. Invalid YAML shows the error and the source instead.
+ * @param {{ meta: object | null, error: { message: string, line: number } | null, yaml: string }} p The result of `parseDoc`.
+ * @returns {HTMLDetailsElement}
+ */
 export function buildProps(p) {
   const det = mkEl("details", "props");
   det.open = localStorage.propsOpen !== "false";

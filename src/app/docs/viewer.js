@@ -12,6 +12,15 @@ import { buildProps } from "./properties-view.js";
 import { state } from "../state.js";
 import { openReader } from "../ui/views.js";
 
+/**
+ * Opens a page in the reader: renders its Markdown (extensions may change it first through `doc:markdown`; the result is sanitised), shows its properties above it
+ * and its knowledge-graph relations below it, reveals it in the tree and switches to the page view. If another page is being edited, it asks about unsaved changes first.
+ * Announces `doc:rendered` and `doc:opened`.
+ * @param {string} name The page's name.
+ * @param {string} [hl] Text to find and highlight in the page (used when opening a cited source).
+ * @example
+ * show("research/closures", "A closure captures variables");
+ */
 export function show(name, hl) {
   if (ed.open && ed.name !== name) { leaveEditor().then(ok => { if (ok) show(name, hl); }); return; }
   const d = state.docs.find(x => x.name === name);

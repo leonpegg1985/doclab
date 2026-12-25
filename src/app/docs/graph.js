@@ -2,6 +2,7 @@
 // extractDoc() is cached per page; assemble() joins everything; rank()/relatedTo()/contextNote() answer queries.
 import { parseDoc, tagsOf, listOf } from "./meta.js";
 
+/** The version of the stored per-page extraction. Raise it when `extractDoc` changes, so pages are analysed again. */
 export const KG_VERSION = 1;
 
 const STOP = new Set(("a about above after again all also am an and any are as at be because been before being below between both but by can could did do does doing done down during each few for from further had has have having he her here hers him his how i if in into is it its just me more most my no nor not of off on once only or other our out over own same she should so some such than that the their them then there these they this those through to too under until up us very was we were what when where which while who whom why will with would you your yours not may might must shall new use used using like get").split(/\s+/));
@@ -10,6 +11,15 @@ const GENERIC_CODE = new Set(["true", "false", "null", "undefined", "nan", "this
 const TEXT_EXT = /\.(md|markdown|txt)$/i;
 const lastSeg = p => p.split("/").pop();
 
+/**
+ * Normalises a word or phrase so the same concept written differently becomes one key: lower case, accents and markup removed, trailing `(...)` dropped.
+ * @param {string} s
+ * @returns {string} The key, or `""` when it is not a usable concept (shorter than 2 or longer than 60 characters, no letters, or more than 5 words).
+ * @example
+ * normTerm("`Array.map()`");          // "array.map"
+ * normTerm("Éclair");                 // "eclair"
+ * normTerm("x");                      // ""
+ */
 export function normTerm(s) {
   let t = String(s || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
   t = t.replace(/\(.*\)\s*$/, "").replace(/[`*_~"“”‘’]/g, "").replace(/<[^>]*>/g, " ");
@@ -20,6 +30,17 @@ export function normTerm(s) {
 const clean = t => t.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*_~]/g, "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 
 /* ───────── per-page extraction ───────── */
+/**
+ * Analyses one page for the knowledge graph (done once per page and cached by the caller): its title, aliases, tags, headings, the pages it links to
+ * (`[[wiki links]]` and relative Markdown links) and weighted concept terms taken from the title, tags, headings, code spans, bold text, link texts and frequent words.
+ * Code blocks and comments are ignored.
+ * @param {string} text The page.
+ * @param {string} name The page's name (used for the title fallback).
+ * @param {{ title?: string }} [hint] A stored title to prefer over the first heading.
+ * @returns {{ title: string, aliases: string[], tags: string[], headings: Array<{ t: string, l: number }>, links: Array<{ t: string, text: string }>, len: number, terms: Array<[string, number]> }}
+ * @example
+ * extractDoc("# Closures\nSee [[Scope]].", "closures").links;   // [{ t: "Scope", text: "" }]
+ */
 export function extractDoc(text, name, hint = {}) {
   const p = parseDoc(text), meta = p.meta || {};
   const body = (p.kind ? p.body : text).replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, " ").replace(/<!--[\s\S]*?-->/g, " ");
@@ -69,6 +90,16 @@ export function extractDoc(text, name, hint = {}) {
 }
 
 /* ───────── assembling the graph ───────── */
+/**
+ * Joins the analysed pages into a graph: resolves every link to a page (by name, relative path, title or file name), finds each page's parent folder page,
+ * and builds the concepts that appear in more than one page (very common terms are dropped) with their weights.
+ * @param {Array<[string, object]>} entries `[page name, extractDoc(...) result]` pairs.
+ * @param {() => Promise<void>} [tick] Awaited between steps, so a long build can yield to the browser (see `makeSlicer`).
+ * @returns {Promise<{ N: number, docs: Map<string, object>, concepts: Map<string, object>, byTitle: Map<string, string>, stats: { docs: number, concepts: number, links: number, linked: number } }>}
+ * @example
+ * const g = await assemble(pages.map(([name, text]) => [name, extractDoc(text, name)]));
+ * g.stats;   // { docs: 3, concepts: 6, links: 1, linked: 2 }
+ */
 export async function assemble(entries, tick = async () => {}) {
   const N = entries.length;
   const docs = new Map(), byLower = new Map(), byTitle = new Map(), byBase = new Map();
@@ -153,6 +184,16 @@ const queryGrams = query => {
 };
 
 // Spreading activation: concepts and titles named in the query light up their pages, then activation moves one hop along links.
+/**
+ * Finds the pages that matter for a question: concepts and page titles named in it light up their pages, and a share of that spreads one step along links,
+ * parents and children, so related pages are found even when they share no words with the question.
+ * @param {object} g The graph from `assemble`.
+ * @param {string} query
+ * @param {{ limit?: number }} [options] `limit` defaults to 20.
+ * @returns {Array<{ name: string, score: number, why: string }>} Best first, `score` from 0 to 1, `why` a short reason.
+ * @example
+ * rank(g, "closures")[0];   // { name: "closures", score: 1, why: "concept “closures”" }
+ */
 export function rank(g, query, { limit = 20 } = {}) {
   const act = new Map(), why = new Map();
   const add = (d, v, r) => { act.set(d, (act.get(d) || 0) + v); if (!why.has(d)) why.set(d, r); };
@@ -177,6 +218,13 @@ export function rank(g, query, { limit = 20 } = {}) {
 }
 
 // Extra search words: titles and aliases of pages named in the query.
+/**
+ * Extra search words for a question: the words in the titles and aliases of pages the question names.
+ * @param {object} g
+ * @param {string} query
+ * @param {number} [max] Default 6.
+ * @returns {string[]} Words not already in the question.
+ */
 export function expansions(g, query, max = 6) {
   const out = new Set(), have = new Set((String(query).toLowerCase().match(/[\p{L}\p{N}_]+/gu) || []));
   for (const gram of queryGrams(query).keys()) {
@@ -188,6 +236,13 @@ export function expansions(g, query, max = 6) {
   return [...out].slice(0, max);
 }
 
+/**
+ * Pages that share concepts with a page, weighted by how specific the shared concepts are.
+ * @param {object} g
+ * @param {string} name
+ * @param {number} [k] Default 8.
+ * @returns {Array<{ name: string, score: number }>} Best first; empty for an unknown page.
+ */
 export function similar(g, name, k = 8) {
   const doc = g.docs.get(name);
   if (!doc) return [];
@@ -201,6 +256,13 @@ export function similar(g, name, k = 8) {
 }
 
 const topKeys = (m, k) => [...m].sort((a, b) => b[1] - a[1]).slice(0, k).map(([n]) => n);
+/**
+ * Everything the graph knows about how a page connects to others.
+ * @param {object} g
+ * @param {string} name
+ * @returns {{ out: string[], in: string[], parent: string | null, children: string[], concepts: string[], similar: Array<{ name: string, score: number }> } | null}
+ *   Pages it links to, pages that link to it (most links first), its parent and subpages, its top shared concepts, similar pages; `null` for an unknown page.
+ */
 export function relatedTo(g, name) {
   const d = g.docs.get(name);
   if (!d) return null;
@@ -211,6 +273,15 @@ export function relatedTo(g, name) {
 }
 
 // A few short facts about the retrieved pages, for the chat prompt.
+/**
+ * A few short facts about the retrieved pages for the chat prompt ("part of …", "see also …", "concepts: …"), one line per page for up to three pages.
+ * @param {object} g
+ * @param {string[]} names The retrieved pages.
+ * @param {number} [maxChars] Default 520; longer text is cut with an ellipsis.
+ * @returns {string} Lines starting with `- `, or `""` when there is nothing to say.
+ * @example
+ * contextNote(g, ["closures"]);   // "- Closures: see also Scope; concepts: scope"
+ */
 export function contextNote(g, names, maxChars = 520) {
   const lines = [];
   for (const name of [...new Set(names)].slice(0, 3)) {
@@ -229,6 +300,13 @@ export function contextNote(g, names, maxChars = 520) {
 }
 
 /* ───────── explorer helpers ───────── */
+/**
+ * Looks up pages and concepts by what the user typed in the graph's search box. Matches at the start come first, then shorter names.
+ * @param {object} g
+ * @param {string} q
+ * @param {number} [k] Default 10.
+ * @returns {Array<{ id: string, label: string, type: "doc" | "concept", rank: number }>} `id` is `d:<page name>` or `c:<concept>`.
+ */
 export function findNodes(g, q, k = 10) {
   const s = normTerm(q) || String(q).trim().toLowerCase();
   if (!s) return [];
@@ -241,6 +319,15 @@ export function findNodes(g, q, k = 10) {
   return out.sort((a, b) => a.rank - b.rank || a.label.length - b.label.length).slice(0, k);
 }
 
+/**
+ * The neighbourhood of one node, ready to draw: the node itself first, then what it links to, what links to it, its parent, subpages, similar pages and concepts
+ * (a concept shows the pages that mention it most).
+ * @param {object} g
+ * @param {string} id `d:<page name>` or `c:<concept>`.
+ * @returns {{ center: string, nodes: Array<{ id: string, label: string, type: string }>, edges: Array<{ a: string, b: string, kind: string }> } | null} `null` for an unknown node.
+ * @example
+ * egoGraph(g, "d:Scope").edges[0];   // { a: "d:closures", b: "d:Scope", kind: "links to" }
+ */
 export function egoGraph(g, id) {
   const nodes = new Map(), edges = [];
   const node = (nid, label, type) => { if (!nodes.has(nid)) nodes.set(nid, { id: nid, label, type }); return nid; };
@@ -266,6 +353,16 @@ export function egoGraph(g, id) {
 }
 
 // Deterministic force-directed layout (Fruchterman–Reingold); returns Map(id -> {x, y}).
+/**
+ * Places the nodes of a neighbourhood on a canvas with a force-directed layout (Fruchterman–Reingold). It is deterministic: the same input gives the same picture.
+ * The first node (the centre) starts in the middle, the rest on a circle around it.
+ * @param {Array<{ id: string }>} nodes
+ * @param {Array<{ a: string, b: string }>} edges
+ * @param {number} w Canvas width in pixels.
+ * @param {number} h Canvas height in pixels.
+ * @param {number} [iters] Steps to run. Default 220.
+ * @returns {Map<string, { x: number, y: number }>} Node id to position, kept inside the canvas.
+ */
 export function layout(nodes, edges, w, h, iters = 220) {
   const n = nodes.length, pos = new Map(), idx = new Map(nodes.map((nd, i) => [nd.id, i]));
   const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.34;

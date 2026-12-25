@@ -4,6 +4,15 @@ import { putDoc, putMany } from "../db/idb.js";
 import { hashStr } from "./chunking.js";
 import { autoAssign } from "./layout.js";
 
+/**
+ * Saves one page from the app or an extension. Extensions may change or reject it through the `doc:beforeSave` hook (returning `null` drops it); the page is stored with
+ * a version fingerprint and put in a group by its `source`: "Web results", "Research notes", or `group` / "Imported". It does not reload the library: call `refresh()` afterwards.
+ * @param {{ name: string, text: string, title?: string, source?: string, group?: string }} d
+ * @returns {Promise<void>}
+ * @example
+ * await saveDoc({ name: "research/closures", title: "Closures", text: "# Closures\n…", source: "research" });
+ * await refresh();
+ */
 export const saveDoc = async d => {
   d = await hooks.filter("doc:beforeSave", d, { source: d.source || "app" });
   if (!d) return;
@@ -13,6 +22,12 @@ export const saveDoc = async d => {
 };
 // Saves many pages at once: each goes through doc:beforeSave, then they are written in batches and placed in their groups
 // with one layout save per group (saveDoc + refresh per page would re-read the whole library every time).
+/**
+ * Saves many pages at once (an import, a downloaded documentation source): like `saveDoc` for each, but written in batches of 100 with one layout save per group,
+ * so a large import does not reload the whole library for every page.
+ * @param {Array<object>} list The pages, as for `saveDoc`.
+ * @returns {Promise<number>} How many pages were stored (extensions may have dropped some).
+ */
 export const saveDocs = async list => {
   const kept = [];
   for (let d of list) {

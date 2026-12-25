@@ -6,22 +6,16 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg">
 <style>
-#splash{position:fixed;inset:0;z-index:1000;background:#0f1115;display:flex;align-items:center;justify-content:center;transition:opacity .3s}
-#splash.out{opacity:0;pointer-events:none}
-.sp-card{width:min(86vw,340px);text-align:center;color:#e6e8ee;font-family:system-ui,sans-serif}
-.sp-card img{width:72px;height:72px;border-radius:18px}
-.sp-title{font-size:22px;font-weight:650;margin:12px 0 4px;letter-spacing:.2px}
-.sp-bar{height:6px;border-radius:99px;background:#1b1f27;overflow:hidden;margin:16px 0 10px}
-.sp-bar i{display:block;height:100%;width:6%;background:#6ea8ff;border-radius:inherit;transition:width .35s ease}
-#spText{font-size:13px;color:#8b93a5;min-height:36px;line-height:1.4}
-.sp-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
-.sp-btns button{background:#171a21;color:#e6e8ee;border:1px solid #2a2f3a;border-radius:8px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
-.sp-btns button:hover{border-color:#6ea8ff}
-#splash.fail .sp-bar i{background:#ff6b81}
-#splash.fail #spText{color:#ff9aa8}
-@keyframes spPulse{50%{opacity:.5}}
-#splash:not(.fail):not(.warn) .sp-bar i{animation:spPulse 1.6s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){#splash,.sp-bar i{transition:none;animation:none!important}}
+/* The start-up screen is a dl-splash element. Until the library has loaded (or if it never does) the element is not yet defined, so these rules draw a plain version of it:
+   a title and a line of text from its attributes, and a thin progress line along the top (--sp is set by the script below). */
+dl-splash:not(:defined){position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;
+  background:#0f1115 linear-gradient(#6ea8ff,#6ea8ff) 0 0/var(--sp,6%) 4px no-repeat;color:#e6e8ee;font-family:system-ui,sans-serif;transition:opacity .3s}
+dl-splash:not(:defined)>img{order:-3;width:72px;height:72px;border-radius:18px}
+dl-splash:not(:defined)::before{content:attr(heading);order:-2;font-size:22px;font-weight:650}
+dl-splash:not(:defined)::after{content:attr(text);order:-1;font-size:13px;line-height:1.4;color:#8b93a5;max-width:340px}
+dl-splash[state=fail]:not(:defined){background-image:linear-gradient(#ff6b81,#ff6b81)}
+dl-splash[state=fail]:not(:defined)::after{color:#ff9aa8}
+dl-splash[done]:not(:defined){opacity:0;pointer-events:none}
 </style>
 <meta name="theme-color" content="#0f1115">
 <title>DocLab</title>
@@ -41,15 +35,8 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc)}
 label{cursor:pointer}
 
 /* ── panes (drawers on mobile, columns on desktop) ── */
-.pane{position:fixed;top:0;bottom:0;width:min(88vw,340px);background:var(--panel);z-index:30;overflow:auto;overscroll-behavior:contain;
-  padding:12px 12px calc(16px + env(safe-area-inset-bottom));padding-top:calc(12px + env(safe-area-inset-top));transition:transform .22s ease}
-#docsPane{left:0;transform:translateX(-104%);border-right:1px solid var(--line)}
-#modelPane{right:0;transform:translateX(104%);border-left:1px solid var(--line)}
-#docsPane.open,#modelPane.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.6)}
-.pane-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-.pane-head b{font-size:16px}
-.pane h4{margin:14px 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-#scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20}
+dl-sidebar{--dl-sidebar-width:var(--side)}            /* the library sidebar is a drawer below 1100px and a column of this width above it */
+#docsPane h4,#modelPane h4{margin:14px 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 
 main{flex:1;min-width:0;display:flex;flex-direction:column}
 #top{display:flex;gap:8px;align-items:center;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top));background:var(--panel);border-bottom:1px solid var(--line)}
@@ -74,17 +61,9 @@ main{flex:1;min-width:0;display:flex;flex-direction:column}
 #log{flex:1;overflow:auto;overscroll-behavior:contain;padding-bottom:8px}
 #log:empty::before{content:"Ask a question about your documentation. Import .md files, documentation sources or web results from the left menu.";display:block;color:var(--mut);text-align:center;padding:32px 12px}
 #composer{padding:8px 10px;background:var(--panel);border-top:1px solid var(--line)}
-#composer>*{max-width:900px;margin-left:auto;margin-right:auto}
-#opts{position:absolute;right:0;bottom:calc(100% + 10px);z-index:20;min-width:200px;display:flex;flex-direction:column;gap:2px;padding:6px;font-size:14px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
-#opts label{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border-radius:8px}
-#opts label:hover{background:var(--bg)}
-#opts button{min-height:32px;padding:2px 10px;font-size:13px}
-#optsBtn{position:relative;width:44px;min-height:44px;padding:0;flex:none;display:flex;align-items:center;justify-content:center;color:var(--mut)}
-#optsBtn[aria-expanded=true]{color:var(--acc);border-color:var(--acc)}
-#optsBtn.flag::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
-.inrow{position:relative;display:flex;gap:8px;align-items:flex-end}
-#q{flex:1;resize:none;max-height:140px;line-height:1.4}
-#send,#stop{min-height:44px;padding:0 16px}
+#opts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+#msgBox.flag::part(options-button){position:relative;color:var(--acc)}
+#msgBox.flag::part(options-button)::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
 
 /* reader overlay */
 #reader{position:absolute;inset:0;background:var(--bg);z-index:10;display:flex;flex-direction:column}
@@ -99,15 +78,19 @@ main{flex:1;min-width:0;display:flex;flex-direction:column}
 
 /* library tree */
 #list{margin-top:6px}
-.tn{display:flex;align-items:center;gap:2px;min-height:40px;padding:0 2px 0 calc(2px + var(--d,0) * 14px);border-radius:8px;cursor:pointer;user-select:none;-webkit-user-select:none}
-.tn:hover{background:var(--bg)}
-.tn.on{background:var(--bg);box-shadow:inset 3px 0 0 var(--acc)}
-.tn.group{font-weight:600;margin-top:6px}
-.tn.dropok{outline:2px dashed var(--acc);outline-offset:-2px}
-.tn .chev,.tn .more{width:30px;min-height:34px;padding:0;border:0;background:transparent;color:var(--mut);flex:none}
-.tn .ico{width:22px;text-align:center;flex:none}
-.tn .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:2px}
-.tn .cnt{font-size:11px;color:var(--mut);padding:0 4px;flex:none}
+#list dl-tree-item{--dl-tree-indent:14px}
+#list dl-tree-item::part(row){min-height:40px;border-radius:8px;padding-right:2px}
+#list dl-tree-item::part(row):hover,#list dl-tree-item[selected]::part(row){background:var(--bg)}
+#list dl-tree-item[selected]::part(row){box-shadow:inset 3px 0 0 var(--acc)}
+#list dl-tree-item[data-kind=group]{margin-top:6px}
+#list dl-tree-item[data-kind=group]::part(label){font-weight:600}
+#list dl-tree-item::part(actions){display:flex}
+#list dl-tree-item::part(count){font-size:11px;padding:0 4px}
+#list [slot=icon]{display:inline-block;width:22px;text-align:center}
+#list .more{width:30px;min-height:34px;padding:0;border:0;background:transparent;color:var(--mut)}
+#listInfo,#listNote{font-size:12px;color:var(--mut);padding:2px 4px 6px}
+#listNote{padding:8px 4px}
+#listNote:not(:empty){padding:12px 4px}
 #ctxMenu{position:fixed;z-index:60;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;min-width:210px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
 #ctxMenu button{display:block;width:100%;text-align:left;border:0;background:transparent;min-height:42px}
 #ctxMenu button:hover{background:var(--bg)}
@@ -122,22 +105,9 @@ main{flex:1;min-width:0;display:flex;flex-direction:column}
 mark{background:#5a4b00;color:#fff}
 
 /* messages */
-.msg{margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--panel);overflow-wrap:anywhere}
-.msg.user{border-left:3px solid var(--acc);white-space:pre-wrap;background:var(--bg)}
-.msg pre{overflow:auto;background:#0a0c10;padding:10px;border-radius:8px}
-.msg button{font-size:12px;min-height:32px;padding:2px 10px;margin-top:6px}
-details.think{color:var(--mut);font-size:13px;margin-bottom:6px;white-space:pre-wrap}
 
-/* banner */
-#banner{display:flex;align-items:flex-start;gap:10px;margin:0 0 8px;padding:10px 12px;border:1px solid var(--line);border-left-width:4px;border-radius:10px;background:var(--panel);font-size:13px;line-height:1.45;animation:fadeIn .2s ease}
-#bannerBody{flex:1;min-width:0}
-#bannerBody b{display:block;margin-bottom:1px}
-#bannerMsg{color:var(--mut);word-break:break-word}
-#banner button{padding:3px 9px;font-size:13px;min-height:32px}
-#bannerClose{background:transparent;border-color:transparent;color:var(--mut)}
-#banner.warn{border-left-color:#e0b341}#banner.warn #bannerTitle{color:#e0b341}
-#banner.error{border-left-color:#ff6b81}#banner.error #bannerTitle{color:#ff9aa8}
-#banner.info{border-left-color:var(--acc)}#banner.info #bannerTitle{color:var(--acc)}
+/* banner (the dl-banner component draws itself) */
+#banner{margin:0 0 8px}
 
 /* model cards */
 #models{display:grid;gap:8px;margin:4px 0 8px}
@@ -174,11 +144,8 @@ details.think{color:var(--mut);font-size:13px;margin-bottom:6px;white-space:pre-
 .frow b{font-weight:400;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .frow em{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
 .frow .bar{height:4px;margin-top:3px}
-#stop{background:#3a1f24;border-color:#7a3340;color:#ff9aa8}
 
 /* settings */
-#setPanel{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.55);display:flex;justify-content:center;align-items:flex-start;padding:max(env(safe-area-inset-top),12px) 10px 10px}
-#setCard{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(100%,640px);max-height:calc(100dvh - 24px);overflow:auto;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
 .setsec{margin:0 0 14px}
 .setsec h4{margin:10px 0 2px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 .setsec>.src{margin-bottom:4px}
@@ -188,17 +155,9 @@ details.think{color:var(--mut);font-size:13px;margin-bottom:6px;white-space:pre-
 .setrow button.danger,.setrow .danger{color:#ff8da0}
 
 /* settings sidebar */
-.sec{border-bottom:1px solid var(--line)}
-.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:46px;font-weight:600;font-size:14px}
-.sec>summary::-webkit-details-marker{display:none}
-.sec>summary::after{content:"▸";margin-left:auto;color:var(--mut);transition:transform .15s}
-.sec[open]>summary::after{transform:rotate(90deg)}
-.sec>*:last-child{margin-bottom:12px}
 #dl{margin:8px 0}
 
 /* model list editor */
-#mePanel{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.55);display:flex;justify-content:center;align-items:flex-start;padding:max(env(safe-area-inset-top),12px) 10px 10px}
-#meCard{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(100%,600px);max-height:calc(100dvh - 24px);overflow:auto;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
 .mecard{border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0;background:var(--bg)}
 .mecard.bad{border-color:#7a3340}
 .mehead{display:flex;gap:6px;align-items:center;margin-bottom:6px}
@@ -213,8 +172,6 @@ details.think{color:var(--mut);font-size:13px;margin-bottom:6px;white-space:pre-
 .meerr:empty{display:none}
 
 /* local models */
-#lmPanel{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.55);display:flex;justify-content:center;align-items:flex-start;padding:max(env(safe-area-inset-top),12px) 10px 10px}
-#lmCard{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(100%,640px);max-height:calc(100dvh - 24px);overflow:auto;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
 #lmProg{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 10px;background:var(--bg)}
 #lmBody .smain .src{white-space:pre-line}
 #lmBody code{font-size:12px;overflow-wrap:anywhere}
@@ -227,23 +184,15 @@ details.think{color:var(--mut);font-size:13px;margin-bottom:6px;white-space:pre-
 .meerr{color:#ff8da0;font-size:12px;margin-top:6px}
 
 /* settings sidebar footer */
-.pane-in{display:flex;flex-direction:column;min-height:100%}
-.pane-foot{margin-top:auto;position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:10px 0 max(env(safe-area-inset-bottom),8px)}
 .pane-foot .row{margin:0}
 .pane-foot .row+.row{margin-top:8px}
 
 /* settings sidebar: the title and close button stay at the top, each section title sticks until its section has scrolled past, the footer holds icon buttons */
-#modelPane{--head-h:52px;padding-top:0}
-#modelPane .pane-head{position:sticky;top:0;z-index:4;height:calc(var(--head-h) + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;margin:0 -12px;background:var(--panel);border-bottom:1px solid var(--line)}
-#modelPane .sec>summary{position:sticky;top:calc(var(--head-h) + env(safe-area-inset-top));z-index:3;margin:0 -12px;padding:0 12px;background:var(--panel)}
-#modelPane .sec[open]>summary{border-bottom:1px solid var(--line)}
 .pane-foot .icons{gap:8px}
 .pane-foot .icons button{flex:1;min-height:44px;padding:8px 0;font-size:20px;line-height:1}
 
 /* data explorer */
-#dxPanel{position:fixed;inset:0;z-index:36;background:rgba(0,0,0,.55);display:flex;justify-content:center;align-items:flex-start;padding:max(env(safe-area-inset-top),12px) 10px 10px}
-#dxCard{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(100%,980px);height:calc(100dvh - 24px);display:flex;flex-direction:column;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
-#dxBody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(220px,40%) 1fr;gap:10px;margin-top:8px}
+#dxBody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(220px,40%) 1fr;gap:10px}
 #dxTree,#dxDetail{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:0}
 #dxDetail{padding:10px}
 @media (max-width:720px){#dxBody{grid-template-columns:1fr;grid-template-rows:minmax(0,42%) minmax(0,1fr)}}
@@ -266,9 +215,6 @@ details.think{color:var(--mut);font-size:13px;margin-bottom:6px;white-space:pre-
 .meerr{color:#ff8da0;font-size:12px}
 
 /* knowledge graph */
-#kgPanel{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.55);display:flex;justify-content:center;align-items:flex-start;padding:max(env(safe-area-inset-top),12px) 10px 10px}
-#kgCard{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(100%,640px);max-height:calc(100dvh - 24px);overflow:auto;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
-#kgCanvas{width:100%;height:min(46dvh,340px);margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);touch-action:manipulation;display:block}
 #kgSug{margin-top:4px}
 #kgInfo{margin-top:8px}
 .related{border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin:22px 0 0;background:var(--panel);font-size:14px}
@@ -306,14 +252,10 @@ details.think{color:var(--mut);font-size:13px;margin-bottom:6px;white-space:pre-
 .pjrow{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;margin:8px 0}
 .pjrow input[type=text]{width:100%;font:13px ui-monospace,monospace;min-height:36px}
 .pjbtn{font-size:12px}
-.msg.flash{animation:flash 1.7s ease}
-@keyframes flash{0%,60%{background:rgba(110,168,255,.28)}100%{background:var(--panel)}}
 #tabbar button.linked .ti::before{content:"";position:absolute;bottom:2px;right:-7px;width:7px;height:7px;border-radius:50%;background:#6fd08c}
 
 /* chat history */
-#chatPanel{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.55);display:flex;justify-content:center;align-items:flex-start;padding:max(env(safe-area-inset-top),12px) 10px 10px}
-#chatCard{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(100%,560px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
-#chatList{overflow:auto;margin-top:8px;flex:1;min-height:60px}
+#chatList{margin-top:8px;min-height:60px}
 .chatrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent}
 .chatrow:hover{background:var(--bg)}
 .chatrow.on{border-color:var(--acc);background:var(--bg)}
@@ -361,13 +303,10 @@ details.think{color:var(--mut);font-size:13px;margin-bottom:6px;white-space:pre-
 .seg button:last-child{border-radius:0 8px 8px 0;margin-left:-1px}
 #edHead button.on{border-color:var(--acc);color:var(--acc)}
 #edMdPane,#edRawPane{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding-top:6px}
-#edProps{border:1px solid var(--line);border-radius:10px;padding:4px 10px;background:var(--panel);max-height:38%;overflow:auto}
-#edProps summary{cursor:pointer;color:var(--mut);min-height:28px}
-.pf{display:grid;grid-template-columns:minmax(80px,26%) 100px 1fr 38px;gap:6px;margin:5px 0;align-items:center}
-.pf input,.pf select,.pf textarea{width:100%;min-height:36px;padding:4px 8px}
-.pf input[type=checkbox]{width:20px}
-.pf button{min-height:36px;padding:0}
-@media (max-width:640px){.pf{grid-template-columns:1fr 1fr 38px}.pf .pfv{grid-column:1/-1;order:5}}
+#edProps{border:1px solid var(--line);border-radius:10px;background:var(--panel);max-height:38%;overflow:auto}
+#edProps::part(details){border-bottom:0}
+#edProps::part(summary){min-height:34px;padding:0 10px;color:var(--mut);font-weight:400}
+#edProps::part(body){padding:4px 10px 10px}
 #edTools{display:flex;gap:4px;overflow-x:auto;flex:none}
 #edTools button{min-height:34px;min-width:36px;padding:2px 10px;flex:none}
 #edSplit{flex:1;min-height:0;display:flex;gap:8px}
@@ -377,10 +316,9 @@ details.think{color:var(--mut);font-size:13px;margin-bottom:6px;white-space:pre-
 #edYamlState{min-height:18px;padding-bottom:4px}
 
 /* extensions */
-.nolibs .msg,.nolibs #viewer,.nolibs #edPreview{white-space:pre-wrap}
+.nolibs #viewer,.nolibs #edPreview{white-space:pre-wrap}
 .slot{display:contents}
-.msg-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.msg-actions button{margin-top:0}
+.msg-actions{display:flex;gap:6px;flex-wrap:wrap}
 #extList{max-height:55vh;overflow:auto}
 .xcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--bg)}
 .xhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -392,26 +330,21 @@ details.think{color:var(--mut);font-size:13px;margin-bottom:6px;white-space:pre-
 .xbtns .danger{color:#ff8da0}
 .tag.bad{color:#ff8da0;border-color:rgba(255,141,160,.5)}
 #ctxMsg{white-space:pre-line}
-#cmdDlg{padding:10px;width:min(92vw,480px)}
-#cmdList{max-height:50vh;overflow:auto;margin-top:6px}
-#cmdList button{display:block;width:100%;text-align:left;border:0;background:transparent}
-#cmdList button:hover{background:var(--bg)}
+dl-panel#cmdDlg::part(body){padding-top:12px}
 
 /* debug panel */
 #openDebug{position:relative}
 #dbgBadge{position:absolute;top:3px;right:6px;margin:0;background:#ff6b81;color:#000;border-radius:9px;font-size:11px;font-weight:700;min-width:18px;line-height:18px;padding:0 5px;text-align:center}
 #dbg{position:fixed;left:0;right:0;bottom:0;height:55dvh;z-index:40;background:#0b0d11;border-top:1px solid var(--line);display:flex;flex-direction:column;box-shadow:0 -10px 30px rgba(0,0,0,.5)}
-#dbgHead{display:flex;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line);align-items:center}
-#dbgHead .tab{min-height:34px;padding:2px 14px;font-size:14px}
-#dbgHead .tab.on{border-color:var(--acc);color:var(--acc)}
-#dbgConsole,#dbgState{flex:1;min-height:0;display:flex;flex-direction:column}
-#dbgState{overflow:auto}
+#dbgClose{position:absolute;top:4px;right:6px;z-index:2}
+#dbg dl-tabs{flex:1;min-height:0;display:flex;flex-direction:column}
+#dbg dl-tabs::part(tabs),#dbg dl-tabs::part(panels){flex:1;min-height:0;display:flex;flex-direction:column}
+#dbg dl-tabs::part(tabs){width:100%}
+#dbg dl-tabs::part(list){padding:0 52px 0 8px}
+#dbg dl-tab[selected]{flex:1;min-height:0;display:flex;flex-direction:column;padding:0;overflow:auto}
+#dbg dl-tab[name=console]{overflow:hidden}
 #dbgTools{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:6px 8px;font-size:12px;color:var(--mut)}
-#dbgTools label{display:flex;gap:4px;align-items:center}
-#dbgTools button{min-height:30px;padding:2px 10px;font-size:13px}
-#dbgLog{flex:1;overflow:auto;padding:0 8px 10px;font:12px/1.45 ui-monospace,monospace}
-.lg{white-space:pre-wrap;word-break:break-word;padding:2px 0;border-bottom:1px solid #161a21;max-height:9em;overflow:auto}
-.lg.lv-info{color:#8fc2ff}.lg.lv-warn{color:#e0b341}.lg.lv-error{color:#ff8da0}.lg.lv-debug{color:var(--mut)}
+#dbgLog{flex:1;min-height:0;margin:0 8px 10px}
 #dbgKV{padding:0 8px 12px;font-size:13px}
 .kv{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid #161a21}
 .kv b{flex:0 0 38%;color:var(--mut);font-weight:500}
@@ -419,14 +352,8 @@ details.think{color:var(--mut);font-size:13px;margin-bottom:6px;white-space:pre-
 @media (min-width:1100px){#dbg{height:40dvh}}
 
 /* streaming cursor */
-.msg.streaming::after{content:"▍";color:var(--acc);animation:blink 1s steps(2,start) infinite}
-@keyframes blink{50%{opacity:0}}
 
 /* thinking indicator */
-#log.hide-think details.think{display:none}
-.live-think{display:none;color:var(--mut);font-size:13px;margin-bottom:6px}
-#log.hide-think .live-think{display:block}
-.live-think::after{content:"";animation:dots 1.2s steps(4,end) infinite}
 
 /* dialogs */
 dialog{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(92vw,440px)}
@@ -438,42 +365,34 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 @keyframes stripes{to{background-position:24px 0,0 0}}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(111,208,140,.55)}70%{box-shadow:0 0 0 7px rgba(111,208,140,0)}100%{box-shadow:0 0 0 0 rgba(111,208,140,0)}}
 @keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-@media (prefers-reduced-motion:reduce){.bar i,.mcard.active::after,#dl,#banner,.pane{animation:none;transition:none}}
+@media (prefers-reduced-motion:reduce){.bar i,.mcard.active::after,#dl{animation:none;transition:none}}
 
 /* desktop: both sidebars become persistent columns */
 @media (min-width:1100px){
-  .pane{position:static;transform:none!important;width:var(--side);flex:none;box-shadow:none!important;padding-top:12px}
-  #scrim{display:none!important}
-  #openDocs,#openModels,.pane-close{display:none}
+  #openDocs,#openModels{display:none}
   #top{padding-top:8px}
 }
 </style>
 </head>
 <body>
-<div id="splash" role="status" aria-live="polite">
-  <div class="sp-card">
-    <img src="/icon.svg" alt="">
-    <div class="sp-title">DocLab</div>
-    <div class="sp-bar"><i id="spBar"></i></div>
-    <div id="spText">Starting…</div>
-    <div class="sp-btns" id="spBtns" hidden>
-      <button id="spReload">Reload</button>
-      <button id="spSafe" title="Start with every extension disabled">Safe mode</button>
-      <button id="spReset" title="Remove cached app files and reload. Your documents, chats and models are kept.">Reset app cache</button>
-    </div>
-    <div class="sp-btns"><button id="spSkip" hidden>Continue without waiting</button></div>
-  </div>
-</div>
+<dl-splash id="splash" heading="DocLab" text="Starting…" value="6">
+  <img slot="logo" src="/icon.svg" alt="">
+  <button slot="actions" id="spReload" hidden>Reload</button>
+  <button slot="actions" id="spSafe" hidden title="Start with every extension disabled">Safe mode</button>
+  <button slot="actions" id="spReset" hidden title="Remove cached app files and reload. Your documents, chats and models are kept.">Reset app cache</button>
+  <button slot="actions" id="spSkip" hidden>Continue without waiting</button>
+</dl-splash>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
   let done = false, skipT, watch;
+  // Only attributes and plain DOM are used here, so this works before the library has loaded (and if it never does); <dl-splash> redraws itself from them.
+  const splash = $("splash"), btns = on => ["spReload", "spSafe", "spReset"].forEach(id => { $(id).hidden = !on; });
   const api = window.__splash = {
-    set(text, pct) { if (done) return; $("spText").textContent = text; if (pct != null) $("spBar").style.width = Math.max(6, Math.min(100, pct)) + "%"; },
-    warn(text) { if (done) return; $("spText").textContent = text; $("spBtns").hidden = false; },
-    fail(text) { if (done) return; $("splash").classList.add("fail"); $("spBar").style.width = "100%"; api.warn(text); $("spSkip").hidden = false; },
-    hide() { if (done) return; done = true; clearTimeout(skipT); clearTimeout(watch); const s = $("splash"); s.classList.add("out"); setTimeout(() => s.remove(), 400); },
+    set(text, pct) { if (done) return; splash.setAttribute("text", text); if (pct != null) { const p = Math.max(6, Math.min(100, pct)); splash.setAttribute("value", String(p)); splash.style.setProperty("--sp", p + "%"); } },
+    warn(text) { if (done) return; splash.setAttribute("text", text); btns(true); },
+    fail(text) { if (done) return; splash.setAttribute("state", "fail"); splash.setAttribute("value", "100"); splash.style.setProperty("--sp", "100%"); api.warn(text); $("spSkip").hidden = false; },
+    hide() { if (done) return; done = true; clearTimeout(skipT); clearTimeout(watch); splash.setAttribute("done", ""); setTimeout(() => splash.remove(), 400); },
   };
   $("spReload").onclick = () => location.reload();
   $("spSafe").onclick = () => { location.search = "?safe"; };
@@ -494,8 +413,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 <div id="app">
 
   <!-- LEFT: documents -->
-  <aside class="pane" id="docsPane" aria-label="Documents">
-    <div class="pane-head"><b>Documents</b><span id="docCount" class="src" style="margin-left:8px"></span><span style="flex:1"></span><button class="pane-close" data-close aria-label="Close">✕</button></div>
+  <dl-sidebar id="docsPane" heading="Documents" side="start">
+    <span slot="title">Documents <span id="docCount" class="src"></span></span>
     <div class="search-row">
       <input id="search" placeholder="Search pages, #tags, key:value…" type="search">
       <button id="docMenu" aria-label="Documents menu" aria-haspopup="menu" title="Add, import and organise">⋯</button>
@@ -504,9 +423,11 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <div class="slot" data-slot="docs-top"></div>
     <input id="file" type="file" accept=".md,.markdown,.txt" multiple hidden>
     <input id="dir" type="file" webkitdirectory hidden>
-    <div id="list"></div>
+    <div id="listInfo" class="src"></div>
+    <dl-tree id="list" reorderable no-hover-open label="Pages"></dl-tree>
+    <div id="listNote" class="src"></div>
     <div class="slot" data-slot="docs-bottom"></div>
-  </aside>
+  </dl-sidebar>
 
   <!-- CENTER: chat -->
   <main>
@@ -529,12 +450,10 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 
     <div id="mainBody">
       <div class="slot" data-slot="chat-top"></div>
-      <div id="banner" role="status" aria-live="polite" hidden>
-        <span id="bannerIcon"></span>
-        <div id="bannerBody"><b id="bannerTitle"></b><span id="bannerMsg"></span></div>
-        <button id="bannerAction" hidden></button>
-        <button id="bannerClose" aria-label="Dismiss">✕</button>
-      </div>
+      <dl-banner id="banner" dismissible hidden>
+        <span id="bannerMsg"></span>
+        <dl-button slot="action" id="bannerAction" hidden></dl-button>
+      </dl-banner>
       <div id="status"></div>
       <div id="log"></div>
 
@@ -551,11 +470,9 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
           <button id="edSave" disabled>Save</button>
         </div>
         <div id="edMdPane">
-          <details id="edProps">
-            <summary id="edPropsSum">Properties</summary>
-            <div id="edPropList"></div>
-            <div class="row"><button id="edAddProp" type="button">＋ Property</button></div>
-          </details>
+          <dl-section id="edProps" heading="Properties">
+            <dl-properties id="edPropList" label="Page properties"></dl-properties>
+          </dl-section>
           <div id="edTools"></div>
           <div id="edSplit">
             <textarea id="edMd" spellcheck="true" placeholder="Write markdown…"></textarea>
@@ -566,7 +483,6 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
           <textarea id="edRaw" spellcheck="false"></textarea>
           <div id="edYamlState" class="src"></div>
         </div>
-        <datalist id="propKeys"><option value="title"><option value="tags"><option value="aliases"><option value="description"><option value="created"><option value="updated"><option value="date"><option value="status"><option value="author"></datalist>
       </section>
 
       <div id="docEmpty" hidden>
@@ -614,17 +530,13 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     </div>
 
     <div id="composer">
-      <div class="inrow">
-        <div id="opts" hidden aria-label="Chat options">
-          <label><input type="checkbox" id="useDocs" checked> Use my docs</label>
-          <label><input type="checkbox" id="autoWeb"> Web fallback</label>
+      <dl-composer id="msgBox" placeholder="Ask about your docs…">
+        <div slot="options" id="opts">
+          <dl-checkbox id="useDocs" checked>Use my docs</dl-checkbox>
+          <dl-checkbox id="autoWeb">Web fallback</dl-checkbox>
           <div class="slot" data-slot="composer"></div>
         </div>
-        <textarea id="q" rows="1" placeholder="Ask about your docs…" enterkeyhint="send"></textarea>
-        <button id="optsBtn" type="button" aria-label="Chat options" title="Docs and web search options" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
-        <button id="send">Send</button>
-        <button id="stop" hidden>Stop</button>
-      </div>
+      </dl-composer>
     </div>
 
     <nav id="tabbar" role="tablist" aria-label="Views">
@@ -635,9 +547,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   </main>
 
   <!-- RIGHT: models -->
-  <aside class="pane" id="modelPane" aria-label="Settings">
-    <div class="pane-in">
-      <div class="pane-head"><b>Settings</b><button class="pane-close" data-close aria-label="Close">✕</button></div>
+  <dl-sidebar id="modelPane" heading="Settings" side="end">
 
       <div id="dl" hidden>
         <div class="row src" style="margin:0"><span id="dlTitle" style="flex:1"></span><span id="dlStats"></span></div>
@@ -645,14 +555,12 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
         <div id="dlFiles"></div>
       </div>
 
-      <details class="sec" data-sec="models">
-        <summary>Models</summary>
+      <dl-section data-sec="models" heading="Models">
         <div id="models"></div>
         <div class="row"><button id="edit" style="flex:1" title="Add, remove, rename and reorder models">✎ Edit model list</button></div>
-      </details>
+      </dl-section>
 
-      <details class="sec" data-sec="reasoning">
-        <summary>Reasoning</summary>
+      <dl-section data-sec="reasoning" heading="Reasoning">
         <div class="row src" id="thinkRow">
           <label title="Switch between the Instruct and Thinking models"><input type="checkbox" id="thinkMode"> Thinking mode</label>
           <label><input type="checkbox" id="showThink" checked> Show reasoning</label>
@@ -662,10 +570,9 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
           <input type="range" id="budget" min="256" max="4096" step="256" value="2048" style="flex:1">
           <span id="budgetVal" style="width:3.5em;text-align:right"></span>
         </div>
-      </details>
+      </dl-section>
 
-      <details class="sec" data-sec="runtime">
-        <summary>Runtime</summary>
+      <dl-section data-sec="runtime" heading="Runtime">
         <div class="row">
           <select id="device" title="Inference device" style="flex:1;min-width:0"></select>
           <select id="dtype" title="Precision" style="flex:1;min-width:0">
@@ -678,16 +585,15 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
           </select>
         </div>
         <div id="devInfo" class="src"></div>
-      </details>
+      </dl-section>
 
-      <details class="sec" data-sec="docstore">
-        <summary>Document storage</summary>
+      <dl-section data-sec="docstore" heading="Document storage">
         <div id="docStoreBody"></div>
-      </details>
+      </dl-section>
 
       <div class="slot" data-slot="models-bottom"></div>
 
-      <div class="pane-foot">
+      <div class="pane-foot" slot="footer">
         <div class="row icons">
           <button id="extBtn" aria-label="Extensions" title="Extensions">🧩</button>
           <button id="setBtn" aria-label="Storage" title="Manage cached files, models and storage">🗄️</button>
@@ -695,131 +601,87 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
           <button id="openDebug" aria-label="Debug panel" title="Errors, logs and diagnostics">🐞<span id="dbgBadge" hidden></span></button>
         </div>
       </div>
-    </div>
-  </aside>
+  </dl-sidebar>
 
-  <div id="scrim" hidden></div>
   <div id="ctxMenu" hidden></div>
 
-  <div id="setPanel" hidden>
-    <div id="setCard" role="dialog" aria-label="Storage">
-      <div class="row" style="margin:0 0 8px">
-        <b style="flex:1;font-size:16px">Storage</b>
-        <button id="setRefresh" title="Measure again">↻</button>
-        <button id="setClose" aria-label="Close">✕</button>
-      </div>
-      <div id="setBody"></div>
-    </div>
-  </div>
+  <dl-panel id="setPanel" heading="Storage" style="--dl-panel-width:640px">
+    <button slot="actions" id="setRefresh" title="Measure again">↻</button>
+    <div id="setBody"></div>
+  </dl-panel>
 
-<div id="mePanel" hidden>
-    <div id="meCard" role="dialog" aria-label="Edit model list">
-      <div class="row" style="margin:0 0 6px">
-        <b style="flex:1;font-size:16px">Edit model list</b>
-        <button id="meMenu" aria-label="More actions" aria-haspopup="menu">⋯</button>
-        <button id="meClose" aria-label="Close">✕</button>
-      </div>
-      <p class="src" style="margin:0 0 4px">Models are Hugging Face repositories with ONNX files, such as <code>onnx-community/LFM2.5-350M-ONNX</code>. Changes apply when you press Save.</p>
-      <div id="meList"></div>
-      <div id="meExt"></div>
-      <datalist id="meIds"></datalist>
-      <input id="meFile" type="file" accept=".json,application/json" hidden>
-      <div class="row" style="margin-top:10px">
-        <button id="meAdd">＋ Add model</button>
-        <span style="flex:1"></span>
-        <button id="meCancel">Cancel</button>
-        <button id="meSave">Save</button>
-      </div>
-    </div>
-  </div>
+  <dl-panel id="mePanel" heading="Edit model list">
+    <button slot="actions" id="meMenu" aria-label="More actions" aria-haspopup="menu">⋯</button>
+    <p class="src" style="margin:0 0 4px">Models are Hugging Face repositories with ONNX files, such as <code>onnx-community/LFM2.5-350M-ONNX</code>. Changes apply when you press Save.</p>
+    <div id="meList"></div>
+    <div id="meExt"></div>
+    <datalist id="meIds"></datalist>
+    <input id="meFile" type="file" accept=".json,application/json" hidden>
+    <button slot="footer" id="meAdd" style="margin-right:auto">＋ Add model</button>
+    <button slot="footer" id="meCancel">Cancel</button>
+    <button slot="footer" id="meSave">Save</button>
+  </dl-panel>
 
-<div id="lmPanel" hidden>
-    <div id="lmCard" role="dialog" aria-label="Local models and export">
-      <div class="row" style="margin:0 0 8px">
-        <b style="flex:1;font-size:16px">Local models &amp; export</b>
-        <button id="lmRefresh" title="Check again">↻</button>
-        <button id="lmClose" aria-label="Close">✕</button>
-      </div>
-      <div id="lmProg" hidden></div>
-      <div id="lmBody"></div>
-    </div>
-  </div>
+  <dl-panel id="lmPanel" heading="Local models &amp; export" style="--dl-panel-width:640px">
+    <button slot="actions" id="lmRefresh" title="Check again">↻</button>
+    <div id="lmProg" hidden></div>
+    <div id="lmBody"></div>
+  </dl-panel>
 
-<div id="dxPanel" hidden>
-    <div id="dxCard" role="dialog" aria-label="Explore app data">
-      <div class="row" style="margin:0 0 4px">
-        <b style="flex:1;font-size:16px">Explore app data</b>
-        <button id="dxRefresh" title="Reload">↻</button>
-        <button id="dxClose" aria-label="Close">✕</button>
-      </div>
-      <div id="dxStatus" class="src"></div>
-      <input id="dxFilter" type="search" placeholder="Filter by name…" aria-label="Filter by name" style="width:100%;margin-top:6px">
-      <div id="dxBody">
-        <div id="dxTree" role="tree" aria-label="App data"></div>
-        <div id="dxDetail" aria-live="polite"></div>
-      </div>
+  <dl-panel id="dxPanel" heading="Explore app data" size="xl" fill>
+    <button slot="actions" id="dxRefresh" title="Reload">↻</button>
+    <div slot="toolbar" id="dxStatus" class="src"></div>
+    <input slot="toolbar" id="dxFilter" type="search" placeholder="Filter by name…" aria-label="Filter by name">
+    <div id="dxBody">
+      <div id="dxTree" role="tree" aria-label="App data"></div>
+      <div id="dxDetail" aria-live="polite"></div>
     </div>
-  </div>
+  </dl-panel>
 
-<div id="kgPanel" hidden>
-    <div id="kgCard" role="dialog" aria-label="Knowledge graph">
-      <div class="row" style="margin:0 0 6px">
-        <b style="flex:1;font-size:16px">Knowledge graph</b>
-        <button id="kgRebuild" title="Re-analyse every page">Rebuild</button>
-        <button id="kgClose" aria-label="Close">✕</button>
-      </div>
-      <div id="kgStats" class="src"></div>
-      <div class="row src" style="gap:16px;flex-wrap:wrap">
-        <label><input type="checkbox" id="kgUseSearch"> Use in search</label>
-        <label><input type="checkbox" id="kgUseChat"> Use in chat answers</label>
-      </div>
-      <input id="kgQ" type="search" placeholder="Find a page or concept…" style="width:100%">
-      <div id="kgSug"></div>
-      <canvas id="kgCanvas"></canvas>
-      <div id="kgInfo"></div>
+  <dl-panel id="kgPanel" heading="Knowledge graph" style="--dl-panel-width:640px">
+    <button slot="actions" id="kgRebuild" title="Re-analyse every page">Rebuild</button>
+    <div id="kgStats" class="src"></div>
+    <div class="row src" style="gap:16px;flex-wrap:wrap">
+      <label><input type="checkbox" id="kgUseSearch"> Use in search</label>
+      <label><input type="checkbox" id="kgUseChat"> Use in chat answers</label>
     </div>
-  </div>
+    <input id="kgQ" type="search" placeholder="Find a page or concept…" style="width:100%">
+    <div id="kgSug"></div>
+    <dl-graph id="kgGraph" label="Knowledge graph neighbourhood" style="--dl-graph-height:min(46dvh,340px);margin-top:8px"></dl-graph>
+    <div id="kgInfo"></div>
+  </dl-panel>
 
-  <div id="chatPanel" hidden>
-    <div id="chatCard" role="dialog" aria-label="Chat history">
-      <div class="row" style="margin:0 0 8px">
-        <b style="flex:1;font-size:16px">Chats</b>
-        <button id="chatNew">＋ New</button>
-        <button id="chatMenu" aria-label="More chat actions" aria-haspopup="menu">⋯</button>
-        <button id="chatClose" aria-label="Close">✕</button>
-      </div>
-      <input id="chatSearch" type="search" placeholder="Search chats…" style="width:100%">
-      <input id="chatImportFile" type="file" accept=".json,application/json" hidden>
-      <div id="chatList"></div>
-    </div>
-  </div>
+  <dl-panel id="chatPanel" heading="Chats" style="--dl-panel-width:560px">
+    <button slot="actions" id="chatNew">＋ New</button>
+    <button slot="actions" id="chatMenu" aria-label="More chat actions" aria-haspopup="menu">⋯</button>
+    <input slot="toolbar" id="chatSearch" type="search" placeholder="Search chats…">
+    <input id="chatImportFile" type="file" accept=".json,application/json" hidden>
+    <div id="chatList"></div>
+  </dl-panel>
 
   <section id="dbg" hidden aria-label="Debug panel">
-    <div id="dbgHead">
-      <button class="tab on" data-tab="console">Console</button>
-      <button class="tab" data-tab="state">State</button>
-      <span style="flex:1"></span>
-      <button id="dbgClose" aria-label="Close debug panel">✕</button>
-    </div>
-    <div id="dbgConsole">
-      <div id="dbgTools">
-        <label><input type="checkbox" data-lv="log" checked> log</label>
-        <label><input type="checkbox" data-lv="info" checked> info</label>
-        <label><input type="checkbox" data-lv="warn" checked> warn</label>
-        <label><input type="checkbox" data-lv="error" checked> error</label>
-        <label><input type="checkbox" data-lv="debug"> debug</label>
-        <label><input type="checkbox" id="dbgWorker" checked> worker</label>
-        <span style="flex:1"></span>
-        <button id="dbgCopy">Copy</button>
-        <button id="dbgSave">Save</button>
-        <button id="dbgClear">Clear</button>
-      </div>
-      <div id="dbgLog"></div>
-    </div>
-    <div id="dbgState" hidden>
-      <div class="row" style="margin:6px 8px"><button id="dbgReport">Copy report</button><button id="dbgRefresh">Refresh</button></div>
-      <div id="dbgKV"></div>
-    </div>
+    <dl-icon-button id="dbgClose" icon="close" label="Close debug panel"></dl-icon-button>
+    <dl-tabs id="dbgTabs" selected="console">
+      <dl-tab name="console" label="Console">
+        <div id="dbgTools">
+          <dl-checkbox data-lv="log" checked>log</dl-checkbox>
+          <dl-checkbox data-lv="info" checked>info</dl-checkbox>
+          <dl-checkbox data-lv="warn" checked>warn</dl-checkbox>
+          <dl-checkbox data-lv="error" checked>error</dl-checkbox>
+          <dl-checkbox data-lv="debug">debug</dl-checkbox>
+          <dl-checkbox id="dbgWorker" checked>worker</dl-checkbox>
+          <span style="flex:1"></span>
+          <dl-button id="dbgCopy">Copy</dl-button>
+          <dl-button id="dbgSave">Save</dl-button>
+          <dl-button id="dbgClear">Clear</dl-button>
+        </div>
+        <dl-log-view id="dbgLog" levels="log info warn error" max="500"></dl-log-view>
+      </dl-tab>
+      <dl-tab name="state" label="State">
+        <div class="row" style="margin:6px 8px"><dl-button id="dbgReport">Copy report</dl-button><dl-button id="dbgRefresh">Refresh</dl-button></div>
+        <div id="dbgKV"></div>
+      </dl-tab>
+    </dl-tabs>
   </section>
 </div>
 
@@ -834,10 +696,9 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <button id="extInstall">Install from zip…</button>
   </div>
 </dialog>
-<dialog id="cmdDlg">
-  <input id="cmdQ" placeholder="Type a command…" style="width:100%">
-  <div id="cmdList"></div>
-</dialog>
+<dl-panel id="cmdDlg" label="Command palette" size="sm" closable="false">
+  <dl-listbox id="cmdList" filterable placeholder="Type a command…" label="Commands" empty-text="No matching commands"></dl-listbox>
+</dl-panel>
 <dialog id="pvDlg">
   <div class="row" style="margin:0 0 6px"><b style="flex:1">Preview</b><span class="src">Runs in a sandbox with no network access.</span><button id="pvClose">Close</button></div>
   <iframe id="pvFrame" sandbox="allow-scripts allow-modals" title="Project preview"></iframe>

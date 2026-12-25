@@ -11,14 +11,14 @@ import html from "./properties.html?raw";
 import css from "./properties.css?raw";
 
 export type PropertyMap = Record<string, unknown>;
-type Control = HTMLElement & { value: string; checked?: boolean };
+type Control = HTMLElement & { value: string; checked?: boolean; suggestions?: readonly string[] };
 
 /**
  * <dl-properties></dl-properties>   properties.value = { title: "Notes", tags: ["a", "b"], done: false, due: "2026-12-25" }
  * An editor for a page's properties (front matter): one row per property with its name, a type, the value editor that fits the type, and a remove button.
  * Types: text, list (comma separated), number, checkbox, date, datetime and object (shown read-only as JSON). The type of an existing value is detected;
  * changing the type converts the value as far as it can. Names can be changed, and tags/tag lists drop a leading # from each entry.
- * Properties: value (a plain object; reading it gives a copy, setting it replaces everything and redraws), count. Methods: add(name?, value?), removeProperty(name).
+ * Properties: value (a plain object; reading it gives a copy, setting it replaces everything and redraws), count, suggestions (property names offered while typing a name). Methods: add(name?, value?), removeProperty(name).
  * Attributes: readonly (nothing can be edited), no-add (hide the "Add property" button), label (accessible name of the list).
  * Events: dl-change with { key, value } after every edit (value is the whole object), dl-reject with { key, name, reason: "exists" | "invalid" } when a rename is refused,
  * so the app can explain why. Parts: list, add, add-button.
@@ -30,12 +30,15 @@ export class DlProperties extends DlElement {
   static override observed = ["readonly", "no-add", "label"] as const;
 
   #data: PropertyMap = {};
+  #suggestions: readonly string[] = [];
 
   get value(): PropertyMap { return { ...this.#data }; }
   set value(next: PropertyMap) {
     this.#data = Object.fromEntries(Object.entries(next ?? {}));
     if (this.rendered) this.#render();
   }
+  get suggestions(): readonly string[] { return this.#suggestions; }
+  set suggestions(list: readonly string[]) { this.#suggestions = [...list]; if (this.rendered) this.#render(); }
   get count(): number { return Object.keys(this.#data).length; }
   get readOnly(): boolean { return this.bool("readonly"); }
   set readOnly(on: boolean) { this.setBool("readonly", on); }
@@ -83,6 +86,7 @@ export class DlProperties extends DlElement {
     const name = document.createElement("dl-input") as Control;
     name.dataset["part"] = "name"; name.setAttribute("label", "Property name"); name.setAttribute("value", key);
     if (ro) name.setAttribute("readonly", "");
+    name.suggestions = this.#suggestions;
     name.addEventListener("change", () => this.#rename(key, name));
 
     const kind = document.createElement("dl-select") as Control;

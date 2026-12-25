@@ -1,7 +1,7 @@
 import { $, mkEl } from "../core/dom.js";
 import { findNodes } from "./graph.js";
 import { buildGraph, kgState } from "./graph-build.js";
-import { closeKg, kgCur, kgPos, kgView, showKgNode } from "./graph-view.js";
+import { closeKg, kgCur, kgView, showKgNode } from "./graph-view.js";
 import { importFiles } from "./import.js";
 import { renderList } from "./list.js";
 import { resetSearchState } from "./openstate.js";
@@ -29,14 +29,9 @@ $("file").onchange = e => importFiles(e.target.files);
 $("dir").onchange = e => importFiles(e.target.files);
 addEventListener("dragover", e => e.preventDefault());
 addEventListener("drop", e => { e.preventDefault(); importFiles(e.dataTransfer.files); });
-$("kgCanvas").addEventListener("pointerup", e => {
-  if (!kgView) return;
-  const r = e.currentTarget.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
-  let best = null, bd = 22;
-  for (const n of kgView.nodes) { const p = kgPos.get(n.id), d = Math.hypot(p.x - px, p.y - py); if (d < bd) { bd = d; best = n; } }
-  if (best && best.id !== kgCur) showKgNode(best.id);
-});
-addEventListener("resize", () => { if (!$("kgPanel").hidden && kgView) showKgNode(kgCur); });
+// choosing a node in the picture (click, or Enter from the keyboard) shows that node's neighbourhood
+$("kgGraph").addEventListener("dl-node-select", e => { if (e.detail.id !== kgCur) showKgNode(e.detail.id); });
+addEventListener("resize", () => { if ($("kgPanel").open && kgView) showKgNode(kgCur); });
 $("kgQ").oninput = () => {
   const box = $("kgSug"), g = kgState.graph;
   box.innerHTML = "";
@@ -47,8 +42,6 @@ $("kgQ").oninput = () => {
     box.append(a);
   }
 };
-$("kgClose").onclick = closeKg;
-$("kgPanel").onclick = e => { if (e.target === $("kgPanel")) closeKg(); };
 $("kgRebuild").onclick = () => buildGraph(true);
 $("kgUseSearch").onchange = e => { localStorage.kgSearch = e.target.checked; renderList(); };
 $("kgUseChat").onchange = e => { localStorage.kgChat = e.target.checked; };

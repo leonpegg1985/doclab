@@ -4,6 +4,9 @@ import type { DlTreeItem } from "../tree-item";
 import html from "./tree.html?raw";
 import css from "./tree.css?raw";
 
+/** Where an item is dropped relative to the item under it: above it, inside it (as its child) or below it. */
+export type DropPosition = "before" | "inside" | "after";
+
 /**
  * <dl-tree label="Documents" toggle-on-click>
  *   <dl-tree-item label="Guides" expanded> <dl-tree-item label="Intro" value="intro"></dl-tree-item> </dl-tree-item>
@@ -14,13 +17,11 @@ import css from "./tree.css?raw";
  * Attributes: label (accessible name), toggle-on-click (clicking a branch's row opens or closes it as well as selecting it; otherwise use the arrow or double-click).
  * Methods: select(item), toggle(item), expandAll(), collapseAll(). Properties: items, value, selectedItem.
  * Events: dl-select, with detail { item, value }; items send dl-toggle. Clicks on buttons put in an item's "actions" slot do not select the item.
- * Reordering: with the reorderable attribute items can be dragged onto another item: the top quarter of its row drops before it, the bottom quarter after it, the middle inside it
+ * Reordering (add no-hover-open to stop closed branches opening while an item is dragged over them): with the reorderable attribute items can be dragged onto another item: the top quarter of its row drops before it, the bottom quarter after it, the middle inside it
  * (a closed branch opens after a moment). Keys: Alt+Arrow Up and Down move the focused item before the previous or after the next sibling, Alt+Arrow Left moves it out of its parent,
  * Alt+Arrow Right moves it into the sibling above. Either way the tree sends dl-move with { item, target, position: "before" | "inside" | "after" } first: call preventDefault() to
  * handle the move yourself (for example by changing your data and redrawing); otherwise the tree moves the element and then sends dl-moved with the same detail.
  */
-export type DropPosition = "before" | "inside" | "after";
-
 export class DlTree extends DlElement {
   static override tag = "dl-tree";
   static override html = html;
@@ -65,7 +66,7 @@ export class DlTree extends DlElement {
     this.addEventListener("click", event => this.#onClick(event));
     this.addEventListener("dblclick", event => {
       const item = this.#itemOf(event);
-      if (item && !this.bool("toggle-on-click") && !this.#fromActions(event)) this.toggle(item);
+      if (item && !this.bool("toggle-on-click") && !item.hasAttribute("toggle-only") && !this.#fromActions(event)) this.toggle(item);
     });
     this.addEventListener("keydown", event => this.#onKey(event));
     this.addEventListener("dragstart", event => this.#onDragStart(event));
@@ -75,7 +76,7 @@ export class DlTree extends DlElement {
     this.addEventListener("dragend", () => this.#endDrag());
   }
   override connected(): void {
-    this.#watcher.observe(this, { subtree: true, childList: true, attributes: true, attributeFilter: ["expanded", "disabled", "selected"] });
+    this.#watcher.observe(this, { subtree: true, childList: true, attributes: true, attributeFilter: ["expanded", "disabled", "selected", "no-drag"] });
     this.#roving();
   }
   override disconnected(): void { this.#watcher.disconnect(); }
@@ -97,6 +98,7 @@ export class DlTree extends DlElement {
     const item = this.#itemOf(event);
     if (!item || item.disabled || this.#fromActions(event)) return;
     if (event.composedPath().some(n => n instanceof Element && n.classList.contains("chev"))) { this.toggle(item); return; }
+    if (item.hasAttribute("toggle-only")) { this.toggle(item); this.#roving(item); item.focus(); return; }
     this.select(item, { focus: true });
     if (this.bool("toggle-on-click")) this.toggle(item);
   }
@@ -120,6 +122,7 @@ export class DlTree extends DlElement {
         break;
       case "Enter": case " ":
         event.preventDefault();
+        if (item.hasAttribute("toggle-only")) { this.toggle(item); break; }
         this.select(item);
         if (this.bool("toggle-on-click")) this.toggle(item);
         break;
@@ -143,7 +146,7 @@ export class DlTree extends DlElement {
       default: return false;
     }
     event.preventDefault();
-    if (target && !item.disabled) { this.#move(item, target, position); item.focus(); }
+    if (target && !item.disabled && !item.hasAttribute("no-drag")) { this.#move(item, target, position); item.focus(); }
     return true;
   }
 
@@ -176,7 +179,7 @@ export class DlTree extends DlElement {
   #onDragStart(event: DragEvent): void {
     if (!this.bool("reorderable")) return;
     const item = this.#itemOf(event);
-    if (!item || item.disabled || this.#fromActions(event)) { event.preventDefault(); return; }
+    if (!item || item.disabled || item.hasAttribute("no-drag") || this.#fromActions(event)) { event.preventDefault(); return; }
     this.#drag = item;
     item.setAttribute("dragging", "");
     event.dataTransfer?.setData("text/plain", item.value);
@@ -195,7 +198,7 @@ export class DlTree extends DlElement {
     this.#where = where;
     target.setAttribute("data-drop", where);
     window.clearTimeout(this.#open);
-    if (where === "inside" && target.branch && !target.expanded) this.#open = window.setTimeout(() => { target.expanded = true; }, 700);
+    if (where === "inside" && target.branch && !target.expanded && !this.bool("no-hover-open")) this.#open = window.setTimeout(() => { target.expanded = true; }, 700);
   }
   #onDrop(event: DragEvent): void {
     const drag = this.#drag, over = this.#over, where = this.#where;
@@ -213,7 +216,7 @@ export class DlTree extends DlElement {
     const reorder = this.bool("reorderable");
     for (const item of this.items) {
       item.tabIndex = item === keep ? 0 : -1;
-      if (reorder && !item.disabled) item.setAttribute("draggable", "true"); else if (item.getAttribute("draggable") === "true") item.removeAttribute("draggable");
+      if (reorder && !item.disabled && !item.hasAttribute("no-drag")) item.setAttribute("draggable", "true"); else if (item.getAttribute("draggable") === "true") item.removeAttribute("draggable");
     }
   }
   #last: DlTreeItem | null = null;

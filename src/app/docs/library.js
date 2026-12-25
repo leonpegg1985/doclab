@@ -9,6 +9,12 @@ import { buildIndex } from "./search.js";
 import { state } from "../state.js";
 
 const collator = new Intl.Collator();
+/**
+ * Loads all pages and the layout from the database into `state` (`state.docs` sorted by name, `state.byName`, `state.layout`). A pending layout change is written first,
+ * so the reload cannot overwrite it.
+ * @param {(count: number) => void} [onProgress] Called with the number of pages loaded so far.
+ * @returns {Promise<void>}
+ */
 export async function loadDocs(onProgress) {
   await flushLayout();
   const list = await loadAllDocs(onProgress);
@@ -20,6 +26,11 @@ export async function loadDocs(onProgress) {
 }
 // Documents appear right away; indexing and the knowledge graph then run in the background, in small slices.
 let refreshing = null, refreshAgain = false;
+/**
+ * Reloads the library and draws the tree, then starts indexing in the background. Pages appear at once; the search index and knowledge graph follow.
+ * Calls made while a refresh is running are merged into one more round, so it never runs twice at the same time. Announces `docs:changed`.
+ * @returns {Promise<void>}
+ */
 export async function refresh() {
   if (refreshing) { refreshAgain = true; return refreshing; }
   refreshing = (async () => {
@@ -33,7 +44,13 @@ export async function refresh() {
   })().finally(() => { refreshing = null; });
   return refreshing;
 }
+/** The running indexing job (a promise), or `null` when none runs. The chat uses it to warn that answers may not use the documents yet. */
 export let indexTask = null, indexAgain = false;
+/**
+ * Builds the search index, then the knowledge graph, in the background. A request made while it runs causes one more round afterwards. Failures are logged and shown in the
+ * index status line; they do not stop the app.
+ * @returns {Promise<void>}
+ */
 export function runIndexing() {
   if (indexTask) { indexAgain = true; return indexTask; }
   indexTask = (async () => {
@@ -45,6 +62,7 @@ export function runIndexing() {
   })().finally(() => { indexTask = null; });
   return indexTask;
 }
+/** Throws away the stored index and graph data and rebuilds everything from the pages ("Rebuild search index"). */
 export const rebuildIndex = async () => {
   await clearIndexStores();
   await refresh();

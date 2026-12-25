@@ -6,34 +6,52 @@ import { show } from "./viewer.js";
 import { state } from "../state.js";
 import { closeDrawers } from "../ui/drawers.js";
 
-export let kgCur = null, kgPos = new Map(), kgView = null;
+/**
+ * The graph panel's current state: `kgCur` is the id of the node shown (`d:<page>` or `c:<concept>`), `kgView` its neighbourhood as drawn (from `egoGraph`).
+ * Other modules read them as live bindings.
+ */
+export let kgCur = null, kgView = null;
+/** Writes the status line of the graph panel (page, concept and link counts, or build progress). Does nothing while the panel is closed. */
 export function kgRenderStats() {
-  if ($("kgPanel").hidden) return;
+  if (!$("kgPanel").open) return;
   const s = kgState.graph?.stats;
   $("kgStats").textContent = kgState.building ? (kgState.status || "Building…")
     : s ? `${s.docs} pages · ${s.concepts} concepts · ${s.links} links (${s.linked} pages connected) · ${kgState.status}` : "No graph yet. Add some documentation.";
 }
+/**
+ * Opens the knowledge graph panel on a node: the given one, else the last one shown, else the open page, else just a prompt to search.
+ * @param {string} [id] `d:<page name>` or `c:<concept>`.
+ */
 export function openKg(id) {
   closeDrawers();
-  $("kgPanel").hidden = false;
+  $("kgPanel").show();
   $("kgUseSearch").checked = localStorage.kgSearch !== "false";
   $("kgUseChat").checked = localStorage.kgChat !== "false";
   kgRenderStats();
   const start = id || kgCur || (state.current && kgState.graph?.docs.has(state.current) ? "d:" + state.current : null);
-  if (start) showKgNode(start); else { $("kgInfo").textContent = "Search for a page or concept to explore its neighbourhood."; kgView = null; kgDraw(); }
+  if (start) showKgNode(start); else { $("kgInfo").textContent = "Search for a page or concept to explore its neighbourhood."; kgView = null; $("kgGraph").nodes = []; $("kgGraph").edges = []; }
 }
-export function closeKg() { $("kgPanel").hidden = true; }
+/** Closes the graph panel. */
+export function closeKg() { $("kgPanel").close(); }
+/**
+ * Shows one node's neighbourhood: draws it (laid out by `layout`, drawn by `<dl-graph>`, view reset), and fills the info under it with the node's name, an "Open page" button
+ * and chips for what it links to, what links to it, its parent, subpages, similar pages and concepts. Does nothing for an unknown node or before the graph is built.
+ * @param {string} id `d:<page name>` or `c:<concept>`.
+ */
 export function showKgNode(id) {
   const g = kgState.graph;
   if (!g) return;
   const ego = egoGraph(g, id);
   if (!ego) return;
   kgCur = id;
-  const cv = $("kgCanvas");
-  const w = cv.clientWidth || 360, h = cv.clientHeight || 300;
-  kgPos = kgLayout(ego.nodes, ego.edges, w, h);
+  // the app lays the neighbourhood out (force-directed); <dl-graph> draws it, and lets the user pan, zoom and pick a node
+  const gr = $("kgGraph"), size = gr.size;
   kgView = ego;
-  kgDraw();
+  gr.nodes = ego.nodes;
+  gr.edges = ego.edges;
+  gr.focusId = ego.center;
+  gr.positions = kgLayout(ego.nodes, ego.edges, size.w || 360, size.h || 300);
+  gr.resetView();
   const info = $("kgInfo");
   info.innerHTML = "";
   const node = ego.nodes[0];
@@ -61,33 +79,4 @@ function kgChips(parent, label, ids) {
     box.append(a);
   }
   row.append(box); parent.append(row);
-}
-function kgDraw() {
-  const cv = $("kgCanvas"), dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
-  if (!w || !h) return;
-  cv.width = w * dpr; cv.height = h * dpr;
-  const x = cv.getContext("2d");
-  x.setTransform(dpr, 0, 0, dpr, 0, 0);
-  x.clearRect(0, 0, w, h);
-  if (!kgView) return;
-  x.lineWidth = 1;
-  for (const e of kgView.edges) {
-    const a = kgPos.get(e.a), b = kgPos.get(e.b);
-    if (!a || !b) continue;
-    x.strokeStyle = e.kind === "similar" ? "#3a4a66" : e.kind === "part of" ? "#4a6a4a" : "#3a4150";
-    x.setLineDash(e.kind === "similar" ? [4, 4] : []);
-    x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke();
-  }
-  x.setLineDash([]);
-  x.font = "11px system-ui, sans-serif";
-  x.textAlign = "center";
-  kgView.nodes.forEach((n, i) => {
-    const p = kgPos.get(n.id), r = i === 0 ? 9 : 6;
-    x.fillStyle = n.type === "doc" ? "#6ea8ff" : "#e0b341";
-    x.beginPath(); x.arc(p.x, p.y, r, 0, 2 * Math.PI); x.fill();
-    if (i === 0) { x.strokeStyle = "#e6e8ee"; x.lineWidth = 2; x.stroke(); }
-    const label = n.label.length > 24 ? n.label.slice(0, 23) + "…" : n.label;
-    x.fillStyle = "#e6e8ee";
-    x.fillText(label, p.x, p.y + r + 12);
-  });
 }

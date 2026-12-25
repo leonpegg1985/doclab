@@ -1,6 +1,6 @@
 // Sends a question: retrieval, web fallback, generation.
 import { slimSource, titleFrom } from "./chats.js";
-import { SYS, addMsg, renderOut, setBusy } from "./render.js";
+import { SYS, addAction, addMsg, renderOut, setBusy } from "./render.js";
 import { addSaveButton } from "./save.js";
 import { chat, persistChat } from "./session.js";
 import { $ } from "../core/dom.js";
@@ -17,19 +17,33 @@ import { state } from "../state.js";
 import { friendlyError, showBanner } from "../ui/banner.js";
 import { setView } from "../ui/views.js";
 
+/**
+ * Sends the question in the message box and writes the answer. In order:
+ * 1. loads the model (if that fails, the text stays in the box);
+ * 2. finds sources: the library (when "Use my docs" is on) and, when the docs don't cover it, a web search ("Web fallback");
+ * 3. lets extensions change the sources (`retrieve:results`), the system prompt (`chat:systemPrompt`) and the whole request (`chat:beforeSend`, which can also cancel it);
+ * 4. streams the answer into a message, redrawing at most every 80 ms and following it only while you are at the bottom;
+ * 5. adds the speed note and buttons, lets extensions change the output (`chat:output`), announces `chat:response`, and stores the exchange in the chat.
+ * Does nothing while an answer is being written or a model loads, or when the box is empty. A failed answer is removed and reported in a banner; a model that spends its
+ * whole thinking budget gets a banner offering to double it.
+ * @returns {Promise<void>}
+ * @example
+ * $("msgBox").value = "How do closures work?";
+ * await send();
+ */
 export async function send() {
   if (state.generating || state.loading) return;
-  const q = $("q").value.trim();
+  const q = $("msgBox").value.trim();
   if (!q) return;
   if (state.view !== "chat") setView("chat", true);
   const m = state.models[state.active];
   try { await loadModel(); } catch { return; }
-  $("q").value = ""; $("q").style.height = "auto";
+  $("msgBox").clear();
   renderModels();
 
   const tUser = Date.now();
   const userEl = addMsg("user");
-  userEl.textContent = q;
+  userEl.value = q;
   let srcs = $("useDocs").checked ? retrieve(q) : [];
   if ($("autoWeb").checked && (!srcs.length || srcs[0].score < MIN_SCORE)) {
     const prev = $("status").textContent;
@@ -58,7 +72,7 @@ export async function send() {
     { question: q, srcs, messages, maxTokens: m.thinking ? prefs.budget : 768, model: m, cancel: null }, {});
   if (plan.cancel) {
     userEl.remove();
-    $("q").value = q;
+    $("msgBox").value = q;
     showBanner({ level: "info", title: "Message not sent", message: String(plan.cancel), timeout: 6000 });
     return;
   }
@@ -85,7 +99,7 @@ export async function send() {
   };
 
   const prevStatus = $("status").textContent;
-  el.classList.add("streaming");
+  el.streaming = true;
   setBusy(true);
   t0 = performance.now();
   let res = null;
@@ -103,7 +117,7 @@ export async function send() {
     showBanner({ level: "error", title: "Generation failed", message: friendlyError(e.message) });
   } finally {
     finished = true;
-    el.classList.remove("streaming");
+    el.streaming = false;
     $("status").textContent = prevStatus;
     setBusy(false);
     if (!failed && state.view !== "chat") $("tabChat").classList.add("unread");
@@ -111,10 +125,10 @@ export async function send() {
       raw = await hooks.filter("chat:output", raw, { question: q, sources: srcs });
       renderOut(el, raw, srcs);
       if (res?.n > 0) {
-        const st = document.createElement("div");
+        const st = document.createElement("span");
         st.className = "src";
         st.textContent = `${res.n} tokens · ${(res.n / (res.ms / 1000)).toFixed(1)} tok/s · first token ${((tFirst || t0) - t0) / 1000 > 0 ? (((tFirst || t0) - t0) / 1000).toFixed(1) : "0.0"} s`;
-        el.append(st);
+        addAction(el, st);
         statsText = st.textContent;
         console.info("[gen] " + st.textContent);
       }

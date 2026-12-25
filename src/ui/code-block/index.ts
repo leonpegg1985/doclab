@@ -6,6 +6,8 @@ import type { Highlighter, Token } from "./highlight";
 import html from "./code-block.html?raw";
 import css from "./code-block.css?raw";
 
+export type { Highlighter, Token, TokenType } from "./highlight";
+
 /**
  * <dl-code-block language="js" filename="app.js">const x = 1;</dl-code-block>
  * Code in a box with a copy button. The code is the element's text (shown exactly as written, never as HTML), or the `code` property, which suits streaming:
@@ -16,8 +18,6 @@ import css from "./code-block.css?raw";
  * Parts: block, bar, language, filename, copy, pre, code.
  * Methods: copy(). Events: dl-copy, with detail { ok } (false when the browser refused).
  */
-export type { Highlighter, Token, TokenType } from "./highlight";
-
 export class DlCodeBlock extends DlElement {
   /** Colours the code. The built-in one knows common languages; set your own (code, language) => tokens | null, or null for no colour at all. */
   static highlighter: Highlighter | null = highlight;

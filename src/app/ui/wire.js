@@ -15,12 +15,11 @@ import { closeExplorer } from "../settings/data-explorer.js";
 import { closeSettings } from "../settings/storage-panel.js";
 import { state } from "../state.js";
 import { hideBanner, showBanner } from "./banner.js";
-import { collectState, copyText, dbgOn, dbgRender, dbgRow, dbgTab, dbgVisible, logText, renderState, updateBadge } from "./debug-panel.js";
+import { collectState, copyText, dbgSync, dbgTab, logText, renderState, updateBadge } from "./debug-panel.js";
 import { hideMenu, showMenu } from "./dialogs.js";
 import { closeDrawers, openDrawer } from "./drawers.js";
 import { mo, setView } from "./views.js";
 
-$("bannerClose").onclick = hideBanner;
 document.addEventListener("pointerdown", e => { if (!e.target.closest("#ctxMenu, .more, #docMenu")) hideMenu(); }, true);
 addEventListener("scroll", hideMenu, true);
 addEventListener("offline", async () => {
@@ -32,45 +31,30 @@ addEventListener("offline", async () => {
     });
 });
 addEventListener("online", () => {
-  if (!$("banner").hidden && $("bannerTitle").textContent === "You're offline") hideBanner();
+  if (!$("banner").hidden && $("banner").heading === "You're offline") hideBanner();
 });
 $("openDocs").onclick = () => openDrawer("docs");
 $("openModels").onclick = () => openDrawer("models");
-$("scrim").onclick = closeDrawers;
-document.querySelectorAll("[data-close]").forEach(b => b.onclick = closeDrawers);
 addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
-  if (!$("chatPanel").hidden && !document.querySelector("dialog[open]")) { closeChats(); return; }
-  if (!$("kgPanel").hidden && !document.querySelector("dialog[open]")) { closeKg(); return; }
-  if (!$("dxPanel").hidden && !document.querySelector("dialog[open]")) { closeExplorer(); return; }
-  if (!$("lmPanel").hidden && !document.querySelector("dialog[open]")) { closeLocalModels(); return; }
-  if (!$("mePanel").hidden && !document.querySelector("dialog[open]")) { closeModelEditor(); return; }
-  if (!$("setPanel").hidden && !document.querySelector("dialog[open]")) { closeSettings(); return; }
-  if ((state.view === "doc" && !ed.open || state.view === "project") && !document.querySelector("dialog[open]") && !document.querySelector(".pane.open")) setView("chat", true);
+  if ([...document.querySelectorAll("dl-panel")].some(p => p.open)) return;     // an overlay panel closes itself on Escape
+  if ((state.view === "doc" && !ed.open || state.view === "project") && !document.querySelector("dialog[open]") && !document.querySelector('dl-sidebar[open][data-mode="drawer"]')) setView("chat", true);
   closeDrawers();
 });
 mo.observe($("dl"), { attributes: true, attributeFilter: ["hidden"] });
 mo.observe($("dlTotal"), { attributes: true, attributeFilter: ["style"] });
 dbg.subs.add(e => {
   updateBadge();
-  if ($("dbg").hidden || $("dbgConsole").hidden) return;
-  if (e === null) return dbgRender();
-  if (!dbgVisible(e)) return;
-  const box = $("dbgLog");
-  const stick = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
-  box.append(dbgRow(e));
-  while (box.childElementCount > 500) box.firstChild.remove();
-  if (stick) box.scrollTop = box.scrollHeight;
+  if (e === null) $("dbgLog").clear(); else $("dbgLog").add(e);
 });
+$("dbgLog").addAll(dbg.entries);                // what was logged before this point
 updateBadge();
-document.querySelectorAll("#dbgHead .tab").forEach(b => b.onclick = () => dbgTab(b.dataset.tab));
+$("dbgTabs").addEventListener("dl-change", e => { state.dbgTabName = e.detail.name; dbgSync(); });
 $("openDebug").onclick = () => { closeDrawers(); $("dbg").hidden = false; dbgTab(state.dbgTabName); };
 $("dbgClose").onclick = () => { $("dbg").hidden = true; clearInterval(state.dbgTimer); };
-document.querySelectorAll("#dbgTools [data-lv]").forEach(c => c.onchange = () => {
-  c.checked ? dbgOn.add(c.dataset.lv) : dbgOn.delete(c.dataset.lv);
-  dbgRender();
-});
-$("dbgWorker").onchange = e => { state.dbgWorker = e.target.checked; dbgRender(); };
+const dbgLevels = () => [...document.querySelectorAll("#dbgTools [data-lv]")].filter(c => c.checked).map(c => c.dataset.lv);
+document.querySelectorAll("#dbgTools [data-lv]").forEach(c => c.onchange = () => { $("dbgLog").levels = dbgLevels(); });
+$("dbgWorker").onchange = e => { $("dbgLog").setAttribute("hide-src", e.target.checked ? "" : "worker"); };
 $("dbgClear").onclick = () => dbg.clear();
 $("dbgCopy").onclick = e => copyText(e.target, logText());
 $("dbgSave").onclick = () => {

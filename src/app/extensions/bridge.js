@@ -95,10 +95,10 @@ export const makeExt = () => createExtensionHost({
     removeMany: names => deletePages([...names]),
   },
   chat: {
-    send: async t => { $("q").value = t; await send(); },
+    send: async t => { $("msgBox").value = t; await send(); },
     addMessage: (role, content) => {
       const el = addMsg(role === "user" ? "user" : "bot");
-      role === "user" ? (el.textContent = content) : (el.innerHTML = DOMPurify.sanitize(marked.parse(String(content))));
+      el.value = String(content);
       return el;
     },
     history: () => state.history.map(m => ({ ...m })),

@@ -66,6 +66,15 @@ function parseScalar(s, ln = 0) {
 
 const KEY = /^(?:"((?:[^"\\]|\\.)*)"|'((?:[^']|'')*)'|([^\s:#\[\]{},&*!|>'"%@`-][^:]*?|-[^\s:][^:]*?))\s*:(?:\s+(.*))?$/;
 
+/**
+ * Reads the YAML used in page properties (front matter). Supported: plain, quoted and block (`|`, `>`) strings, numbers, booleans, `null`, inline `[lists]` and `{maps}`,
+ * block lists, nested maps and lists of maps. Not supported: anchors, tags and multi-document files.
+ * @param {string} src The YAML text (without the `---` lines).
+ * @returns {object} The properties as a plain object.
+ * @throws {Error} For malformed YAML, with the 1-based `line` of the problem on the error, so an editor can point at it.
+ * @example
+ * parseYaml("title: Notes\ntags: [a, b]\ndone: false");   // { title: "Notes", tags: ["a", "b"], done: false }
+ */
 export function parseYaml(src) {
   const lines = src.replace(/\t/g, "  ").split(/\r?\n/);
   let i = 0;
@@ -218,10 +227,28 @@ function emitSeq(arr, ind) {
   }
   return out;
 }
+/**
+ * Writes properties as YAML, the reverse of `parseYaml`: strings that would read back as something else (`"a: b"`, `""`, `"true"`) are quoted, lists are written as block lists.
+ * @param {object} obj
+ * @returns {string} The YAML with a trailing line break, or `""` for an empty object.
+ * @example
+ * stringifyYaml({ title: "Notes: part 1", tags: ["a", "b"] });
+ * // 'title: "Notes: part 1"\ntags:\n  - a\n  - b\n'
+ */
 export const stringifyYaml = obj => { const l = emitMap(obj || {}, 0); return l.length ? l.join("\n") + "\n" : ""; };
 
 /* ───────── documents ───────── */
 const FIRST_OK = /^(#|-\s|-$|[^\s:][^:]*:)/;
+/**
+ * Finds the properties block at the start of a page: `---` front matter, or a fenced `yaml` code block. A leading byte-order mark is ignored,
+ * and a `---` that opens a horizontal rule (its first line is not `key: value`) is not taken for properties.
+ * @param {string} text The whole page.
+ * @returns {{ yaml: string, rest: string, kind: "frontmatter" | "codeblock", head: string } | null} The YAML text, what follows the block,
+ *   which style it was and the exact text of the block (`head`); `null` when the page has no properties.
+ * @example
+ * splitMeta("---\ntitle: A\n---\n\nBody");   // { yaml: "title: A", rest: "\nBody", kind: "frontmatter", head: "---\ntitle: A\n---\n" }
+ * splitMeta("No properties");                  // null
+ */
 export function splitMeta(text) {
   const t = text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text;
   let m = t.match(/^---[ \t]*\r?\n---[ \t]*(?:\r?\n|$)/);
@@ -235,6 +262,15 @@ export function splitMeta(text) {
   return { yaml: m[1], rest: t.slice(m[0].length), kind, head: m[0] };
 }
 
+/**
+ * Splits a page into properties and body. Bad YAML does not throw: `meta` is `null` and `error` says what is wrong, so the editor can open the page in raw mode.
+ * `head` and `gap` keep the exact original text of the block and of the blank line after it, so an unchanged block can be written back byte for byte.
+ * @param {string} text The whole page.
+ * @returns {{ meta: object | null, body: string, kind: string | null, error: { message: string, line: number } | null, head: string, gap: string, yaml: string }}
+ * @example
+ * parseDoc("---\ntitle: A\n---\n\nBody").meta;                  // { title: "A" }
+ * parseDoc("---\ntitle: [oops\n---\nBody").error;                 // { message: "Unclosed [", line: 1 }
+ */
 export function parseDoc(text) {
   const s = splitMeta(text);
   if (!s) return { meta: null, body: text, kind: null, error: null, head: "", gap: "", yaml: "" };
@@ -248,6 +284,17 @@ export function parseDoc(text) {
   return { meta, body: s.rest.slice(gap.length), kind: s.kind, error, head: s.head, gap, yaml: s.yaml };
 }
 
+/**
+ * Puts properties and body back together: a `---` block (or a ```yaml block for `kind` `"codeblock"`), a blank line, then the body.
+ * No properties means the body alone.
+ * @param {object | null} meta
+ * @param {string} body
+ * @param {"frontmatter" | "codeblock"} [kind]
+ * @returns {string}
+ * @example
+ * composeDoc({ title: "A" }, "Body");   // "---\ntitle: A\n---\n\nBody"
+ * composeDoc({}, "Body");               // "Body"
+ */
 export function composeDoc(meta, body, kind = "frontmatter") {
   if (!meta || !Object.keys(meta).length) return body;
   const y = stringifyYaml(meta);
@@ -255,5 +302,20 @@ export function composeDoc(meta, body, kind = "frontmatter") {
   return head + "\n" + body;
 }
 
+/**
+ * A property value as a clean list of strings: a list stays one, a string is split on commas and line breaks, other values become one entry; empty entries go.
+ * @param {unknown} v
+ * @returns {string[]}
+ * @example
+ * listOf("a, b\nc");   // ["a", "b", "c"]
+ * listOf(null);        // []
+ */
 export const listOf = v => (v == null ? [] : Array.isArray(v) ? v : typeof v === "string" ? v.split(/[,\n]/) : [v]).map(x => String(x).trim()).filter(Boolean);
+/**
+ * The tags of a page: the `tags` and `tag` properties together, without a leading `#`.
+ * @param {object | null} m The page's properties.
+ * @returns {string[]}
+ * @example
+ * tagsOf({ tags: ["#a", "b"], tag: "c" });   // ["a", "b", "c"]
+ */
 export const tagsOf = m => (m ? [...listOf(m.tags), ...listOf(m.tag)] : []).map(t => t.replace(/^#/, "")).filter(Boolean);

@@ -26,6 +26,7 @@ export function syncThinkUI() {
   $("thinkMode").disabled = pairIdx < 0 || state.loading || state.generating;
   $("showThink").checked = prefs.showThink;
   $("log").classList.toggle("hide-think", !prefs.showThink);
+  $("log").querySelectorAll("dl-message").forEach(m => m.toggleAttribute("hide-reasoning", !prefs.showThink));
   $("budget").value = prefs.budget;
   $("budgetVal").textContent = prefs.budget;
   $("budgetRow").classList.toggle("off", !m?.thinking);

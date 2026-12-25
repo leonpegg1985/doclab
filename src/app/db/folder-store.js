@@ -9,7 +9,16 @@ const META_DIR = ".doclab", META_FILE = "docs.json";
 const MAX_FILES = 20000, SKIP_DIRS = new Set(["node_modules"]);
 const RESERVED = /^(con|prn|aux|nul|com\d|lpt\d)(\..*)?$/i;
 
-// One path segment made safe for Windows, macOS and Linux file systems
+/**
+ * Makes one part of a path safe on Windows, macOS and Linux: forbidden characters become `_`, trailing dots and spaces go, reserved device names (`con`, `nul`, `com1` …)
+ * get a `_` prefix, `.` and `..` become `_`, and names over 120 characters are shortened (keeping a short extension).
+ * @param {string} seg
+ * @returns {string}
+ * @example
+ * safeSegment("a:b?c");   // "a_b_c"
+ * safeSegment("con");     // "_con"
+ * safeSegment("..");      // "_"
+ */
 export function safeSegment(seg) {
   let s = String(seg).replace(/[<>:"|?*\\\x00-\x1f]/g, "_").replace(/[. ]+$/, "").trim();
   if (!s || s === "." || s === "..") s = "_";
@@ -17,6 +26,15 @@ export function safeSegment(seg) {
   if (s.length > 120) { const ext = /\.\w{1,8}$/.exec(s)?.[0] || ""; s = s.slice(0, 120 - ext.length) + ext; }
   return s;
 }
+/**
+ * The file path for a page name: every part made safe, and `.md` added unless the name already ends in `.md`, `.markdown` or `.txt`.
+ * @param {string} name
+ * @returns {string}
+ * @example
+ * pathForName("guide/intro");       // "guide/intro.md"
+ * pathForName("notes/todo.txt");    // "notes/todo.txt"
+ * pathForName("a/b:c");             // "a/b_c.md"
+ */
 export function pathForName(name) {
   const segs = String(name).split("/").filter(Boolean).map(safeSegment);
   if (!segs.length) segs.push("untitled");
@@ -38,6 +56,26 @@ async function dirAt(root, segs, create) {
 }
 const isMissing = e => e?.name === "NotFoundError" || e?.name === "TypeMismatchError";
 
+/**
+ * Keeps pages as Markdown files in a folder on the user's disk, with the same four functions as the browser's database (`load`, `put`, `putMany`, `remove`) so the app
+ * can use either. Pages are plain `.md` files in the folder's own sub-folders (a page named `guide/intro` is `guide/intro.md`); the names and extra fields that do not fit
+ * in a file (source, address, version stamp) are kept in `.doclab/docs.json`. Files added by hand appear as pages named after their path, hidden folders and `node_modules`
+ * are skipped, and at most 20 000 files are read. Names that map to one path get ` (2)`, ` (3)` … so no page overwrites another.
+ * @param {FileSystemDirectoryHandle} root The folder.
+ * @param {{ hash?: (text: string) => string, concurrency?: number, saveDelay?: number }} [options] `hash` fingerprints text (default: its length), `concurrency` is how many files are
+ *   read or written at once (default 8), `saveDelay` how long `docs.json` waits after a change (default 400 ms).
+ * @returns {{
+ *   load: (onProgress?: (n: number) => void) => Promise<object[]>,
+ *   put: (rec: object) => Promise<void>,
+ *   putMany: (recs: object[]) => Promise<void>,
+ *   remove: (names: string[]) => Promise<void>,
+ *   hasChanges: () => Promise<boolean>,
+ *   truncated: boolean,
+ *   flush: () => Promise<void>,
+ *   root: FileSystemDirectoryHandle }}
+ *   `load` reads every page (a file whose size and modification time did not change is not read again); `remove` also deletes folders that became empty;
+ *   `hasChanges` tells whether anything was added, removed or changed outside the app without reading the files; `truncated` is true when the file limit was hit; `flush` writes `docs.json` now.
+ */
 export function createFolderStore(root, { hash = s => String(s.length), concurrency = 8, saveDelay = 400 } = {}) {
   const cache = new Map();       // path -> { size, lastModified, text }
   const nameOf = new Map();      // path.toLowerCase() -> page name

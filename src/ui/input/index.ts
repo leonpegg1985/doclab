@@ -13,7 +13,7 @@ const PASS = ["placeholder", "autocomplete", "inputmode", "min", "max", "step", 
  * minlength, maxlength, pattern, min, max, step, autocomplete, inputmode, clearable (a ✕ button while there is text), invalid.
  * Slots: "start" and "end" (icons or buttons). Parts: box, input, clear.
  * Events: input and change, like a native input; Enter submits the form the element is in.
- * Methods: focus(), select().
+ * Methods: focus(), select(). Property: suggestions (a list of strings offered as the user types, like a datalist; a datalist elsewhere in the page cannot be reached from inside the shadow DOM).
  */
 export class DlInput extends DlFormElement {
   static override tag = "dl-input";
@@ -22,6 +22,7 @@ export class DlInput extends DlFormElement {
   static override observed = [...DlFormElement.observed, "type", "value", "readonly", "clearable", ...PASS] as const;
 
   #pending: string | null = null;      // a value set before the template existed
+  #suggestions: readonly string[] = [];
 
   override get type(): InputType {
     const t = this.str("type", "text");
@@ -42,6 +43,8 @@ export class DlInput extends DlFormElement {
     this.#input.value = String(value);
     this.update();
   }
+  get suggestions(): readonly string[] { return this.#suggestions; }
+  set suggestions(list: readonly string[]) { this.#suggestions = [...list]; if (this.rendered) this.#paintSuggestions(); }
   get valueAsNumber(): number { return this.#input.valueAsNumber; }
   select(): void { this.#input.select(); }
 
@@ -75,7 +78,14 @@ export class DlInput extends DlFormElement {
     }
     input.readOnly = this.readOnly;
     if (!this.dirty) input.value = this.str("value");
+    this.#paintSuggestions();
     this.#syncClear();
+  }
+
+  #paintSuggestions(): void {
+    const list = this.$<HTMLDataListElement>("datalist"), input = this.#input;
+    list.replaceChildren(...this.#suggestions.map(text => { const o = document.createElement("option"); o.value = text; return o; }));
+    if (this.#suggestions.length) input.setAttribute("list", "suggestions"); else input.removeAttribute("list");
   }
 
   override resetValue(): void { this.#input.value = this.str("value"); }

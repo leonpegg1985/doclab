@@ -32,8 +32,9 @@ async function scanCaches(onProgress) {
   }
   return items;
 }
-export function openSettings() { closeDrawers(); $("setPanel").hidden = false; renderSettings(); }
-export function closeSettings() { $("setPanel").hidden = true; setToken++; }
+export function openSettings() { closeDrawers(); $("setPanel").show(); renderSettings(); }
+export function closeSettings() { $("setPanel").close(); }
+$("setPanel").addEventListener("dl-close", () => { setToken++; });       // however it closes, stop any measuring in progress
 export const confirmDanger = (title, message, ok = "Delete") => ask({ title, message, ok, danger: true });
 async function deleteCachedModel(repo) {
   const c = await caches.open("transformers-cache");

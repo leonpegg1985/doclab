@@ -1,5 +1,6 @@
 // Creates a project from a chat.
 import { live } from "../chat/history-panel.js";
+import { addAction } from "../chat/render.js";
 import { chat } from "../chat/session.js";
 import { mkEl } from "../core/dom.js";
 import { hooks } from "../core/hooks.js";
@@ -17,11 +18,10 @@ import { setView } from "../ui/views.js";
 export function addProjectButton(el, answer, idx) {
   const n = extractFiles(answer, idx).length;
   if (!n) return;
-  const b = mkEl("button", "pjbtn");
+  const b = mkEl("dl-button", "pjbtn");
   b.dataset.n = n;
-  b.style.marginLeft = "6px";
   b.onclick = () => createOrUpdateProject(chat, extractFiles(chat.messages[idx]?.content ?? answer, idx));
-  el.append(b);
+  addAction(el, b);
   refreshProjectButtons();
 }
 // Review the code files found in a chat, then create the chat's project or add to it.

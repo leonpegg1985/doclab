@@ -28,6 +28,18 @@ async function inflateRaw(bytes, limit) {
   return out;
 }
 
+/**
+ * Reads a zip file (stored or deflated entries) in memory, with safety limits for files that come from outside.
+ * It refuses encrypted and ZIP64 archives, unsafe names (`..`, absolute paths, backslashes), more than `maxFiles` entries, more than `maxTotal` bytes unpacked,
+ * and entries whose size or CRC-32 checksum does not match. Folder entries, `__MACOSX/` and `.DS_Store` are skipped.
+ * @param {ArrayBuffer | Uint8Array} input The zip bytes.
+ * @param {{ maxFiles?: number, maxTotal?: number }} [limits] Defaults: 500 files, 50 MB.
+ * @returns {Promise<Map<string, Uint8Array>>} File path to contents.
+ * @throws {Error} With a message fit to show the user, such as `"Not a valid zip file."`.
+ * @example
+ * const files = await readZip(await file.arrayBuffer());
+ * const manifest = JSON.parse(new TextDecoder().decode(files.get("manifest.json")));
+ */
 export async function readZip(input, { maxFiles = MAX_FILES, maxTotal = MAX_TOTAL } = {}) {
   const buf = input instanceof Uint8Array ? input : new Uint8Array(input);
   const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
@@ -77,6 +89,14 @@ export async function readZip(input, { maxFiles = MAX_FILES, maxTotal = MAX_TOTA
 
 
 // Writes an uncompressed (stored) zip. entries: [[path, string | Uint8Array], ...]
+/**
+ * Writes a zip file with the entries stored uncompressed (nothing to inflate when reading it back, and good enough for text exports).
+ * @param {Array<[string, string | Uint8Array]>} entries `[path, contents]` pairs; strings are written as UTF-8.
+ * @returns {Uint8Array} The zip bytes. Wrap them in a `Blob` to download.
+ * @example
+ * const bytes = writeZip([["notes/a.md", "# A"], ["data.bin", new Uint8Array([1, 2])]]);
+ * const files = await readZip(bytes);   // Map { "notes/a.md" => …, "data.bin" => … }
+ */
 export function writeZip(entries) {
   const enc = new TextEncoder();
   const d = new Date();

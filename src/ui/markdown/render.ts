@@ -94,6 +94,15 @@ function blocks(lines: string[]): string {
   return out.join("\n");
 }
 
+/**
+ * The built-in Markdown converter, used by `<dl-markdown>` when the app has not given it a fuller one (see `DlMarkdown.configure`). It covers headings, paragraphs, emphasis,
+ * code, fenced code blocks, lists, quotes, rules, tables, strikethrough and links. Raw HTML in the source is shown as text, and only safe link addresses are kept,
+ * so the result needs no further sanitising.
+ * @param source Markdown text.
+ * @returns HTML, one block per line.
+ * @example
+ * renderMarkdown("**x**");   // "<p><strong>x</strong></p>"
+ */
 export function renderMarkdown(source: string): string {
   return blocks(source.replace(/\r\n?/g, "\n").split("\n"));
 }

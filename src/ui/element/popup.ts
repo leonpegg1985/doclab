@@ -9,6 +9,7 @@ export function initPopup(el: HTMLElement): void {
   if (typeof el.showPopover !== "function") { el.removeAttribute("popover"); el.setAttribute("data-fallback", ""); }
 }
 
+/** Is the pop-up showing? */
 export function isPopupOpen(el: HTMLElement): boolean {
   return el.hasAttribute("data-fallback") ? el.hasAttribute("data-open") : el.matches(":popover-open");
 }
@@ -22,6 +23,7 @@ export function openPopup(el: HTMLElement, toFront = false): void {
   el.showPopover();
 }
 
+/** Hides the pop-up (nothing happens when it is already hidden). */
 export function closePopup(el: HTMLElement): void {
   if (el.hasAttribute("data-fallback")) el.removeAttribute("data-open");
   else if (el.matches(":popover-open")) el.hidePopover();

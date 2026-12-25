@@ -1,8 +1,8 @@
+// Wires the chat view: the message box, the model list, title editing, the options, the chat history panel and its import/export.
 import { exportPayload, mergeImported, parseImport } from "./chats.js";
-import { touch } from "./composer.js";
 import { closeChatEdit, openChatEdit, renderModelSelect, updateChatHead } from "./head.js";
 import { closeChats, download, live, openChats, renderChatList, stamp } from "./history-panel.js";
-import { setOptsOpen, syncOptsFlag } from "./options.js";
+import { syncOptsFlag } from "./options.js";
 import { send } from "./send.js";
 import { busyWarn, newChat, startFreshChat } from "./session.js";
 import { $ } from "../core/dom.js";
@@ -17,15 +17,10 @@ import { state } from "../state.js";
 import { showBanner } from "../ui/banner.js";
 import { ask, showMenu, warn } from "../ui/dialogs.js";
 
-$("send").onclick = send;
-$("stop").onclick = () => worker?.postMessage({ type: "interrupt" });
-$("q").onkeydown = e => {
-  if (e.key === "Enter" && !e.shiftKey && !touch.matches) { e.preventDefault(); send(); }
-};
-$("q").oninput = () => {
-  $("q").style.height = "auto";
-  $("q").style.height = Math.min($("q").scrollHeight, 140) + "px";
-};
+// <dl-composer> is the message box: Enter (not on touch screens) or its Send button sends dl-send, Stop sends dl-stop.
+// The text is cleared by send() once the model is ready, so a failed load keeps what was typed.
+$("msgBox").addEventListener("dl-send", e => { e.preventDefault(); send(); });
+$("msgBox").addEventListener("dl-stop", () => worker?.postMessage({ type: "interrupt" }));
 $("modelSel").onchange = async e => {
   await switchModel(Number(e.target.value));
   renderModelSelect();
@@ -39,16 +34,11 @@ $("chatTitleIn").onkeydown = e => {
 $("modelSel").addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); closeChatEdit(false); $("chatLabel").focus(); } });
 $("modelSel").addEventListener("change", () => setTimeout(() => closeChatEdit(true), 0));
 ["chat:saved", "chat:new", "chat:switched"].forEach(n => hooks.on(n, () => updateChatHead()));
-$("optsBtn").onclick = e => { e.stopPropagation(); setOptsOpen($("opts").hidden); };
-document.addEventListener("click", e => { if (!$("opts").hidden && !$("opts").contains(e.target)) setOptsOpen(false); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("opts").hidden) { setOptsOpen(false); $("optsBtn").focus(); } });
 $("useDocs").addEventListener("change", syncOptsFlag);
 $("autoWeb").addEventListener("change", syncOptsFlag);
 syncOptsFlag();
 $("openChats").onclick = openChats;
-$("chatClose").onclick = closeChats;
 $("chatNew").onclick = () => { newChat(); closeChats(); };
-$("chatPanel").onclick = e => { if (e.target === $("chatPanel")) closeChats(); };
 $("chatSearch").oninput = renderChatList;
 $("chatMenu").onclick = e => {
   const r = e.currentTarget.getBoundingClientRect();

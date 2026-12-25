@@ -1,24 +1,21 @@
 // The dismissible status banner and friendly error messages.
 import { $ } from "../core/dom.js";
 
-let bannerTimer = null;
+// The banner is a <dl-banner> from @doclab/lib-ui: it draws the icon, the heading and the close button, and hides itself after its timeout.
 export function showBanner({ level = "info", title, message = "", action, timeout = 0 }) {
   const b = $("banner");
-  b.className = level;
-  $("bannerIcon").textContent = { warn: "⚠️", error: "⛔", info: "ℹ️" }[level] || "";
-  $("bannerTitle").textContent = title;
+  b.level = level;
+  b.heading = title ?? "";
+  b.toggleAttribute("timeout", timeout > 0);
+  if (timeout > 0) b.setAttribute("timeout", String(timeout));
   $("bannerMsg").textContent = message;
   const btn = $("bannerAction");
   btn.hidden = !action;
-  if (action) {
-    btn.textContent = action.label;
-    btn.onclick = () => { hideBanner(); action.run(); };
-  }
-  b.hidden = false;
-  clearTimeout(bannerTimer);
-  if (timeout) bannerTimer = setTimeout(hideBanner, timeout);
+  btn.textContent = action ? action.label : "";
+  btn.onclick = action ? () => { hideBanner(); action.run(); } : null;
+  b.show();
 }
-export function hideBanner() { clearTimeout(bannerTimer); $("banner").hidden = true; }
+export function hideBanner() { $("banner").dismiss(); }
 export function friendlyError(msg = "") {
   const m = msg.toLowerCase();
   if (m.includes("gatherblockquantized") || m.includes("could not find an implementation"))

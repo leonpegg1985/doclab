@@ -3,6 +3,7 @@
 let clock = 1;
 const fail = name => new DOMException(name, name);
 
+/** A file in a `FakeDir`: bytes and a modification time that grows with every write. Writing goes through a stream that only replaces the contents when it is closed, as a real file does. */
 export class FakeFileHandle {
   kind = "file";
   constructor(name) { this.name = name; this.bytes = new Uint8Array(0); this.lastModified = ++clock; }
@@ -23,6 +24,7 @@ export class FakeFileHandle {
   }
 }
 
+/** An in-memory folder with the methods of `FileSystemDirectoryHandle` that the app uses (`getDirectoryHandle`, `getFileHandle`, `removeEntry`, `entries`), failing with the same error names. */
 export class FakeDir {
   kind = "directory";
   constructor(name = "root") { this.name = name; this.children = new Map(); }
@@ -48,6 +50,12 @@ export class FakeDir {
 }
 
 // helpers for tests
+/**
+ * Test helper: writes a file, making the folders on the way.
+ * @param {FakeDir} root
+ * @param {string} path For example `"guide/intro.md"`.
+ * @param {string | Uint8Array} data
+ */
 export async function putFile(root, path, data) {
   const segs = path.split("/"), name = segs.pop();
   let d = root;
@@ -55,10 +63,12 @@ export async function putFile(root, path, data) {
   const w = await (await d.getFileHandle(name, { create: true })).createWritable();
   await w.write(data); await w.close();
 }
+/** Test helper: the `File` at a path (rejects when it does not exist). */
 export async function readFile(root, path) {
   let d = root;
   const segs = path.split("/"), name = segs.pop();
   for (const s of segs) d = await d.getDirectoryHandle(s);
   return (await d.getFileHandle(name)).getFile();
 }
+/** Test helper: the paths of all files under a folder, sorted, as a list of `"dir/file"` strings. */
 export const treeOf = d => [...d.children].flatMap(([n, c]) => (c.kind === "directory" ? treeOf(c).map(p => n + "/" + p) : [n])).sort();

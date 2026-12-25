@@ -1,4 +1,6 @@
+/** The kinds of value the properties editor has an editor for. */
 export type PropType = "text" | "list" | "number" | "checkbox" | "date" | "datetime" | "object";
+/** The types in the order the type menu lists them. */
 export const PROP_TYPES: readonly PropType[] = ["text", "list", "number", "checkbox", "date", "datetime", "object"];
 
 /** "a, b ,, c" becomes ["a", "b", "c"]. */

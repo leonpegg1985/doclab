@@ -94,8 +94,7 @@ export async function showInChat(chatId, msgIdx) {
     const el = $("log").children[msgIdx];
     if (!el) return;
     el.scrollIntoView({ block: "center" });
-    el.classList.add("flash");
-    setTimeout(() => el.classList.remove("flash"), 1700);
+    el.flash();
   });
 }
 function fileMenu(path) {

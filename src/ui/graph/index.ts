@@ -20,7 +20,7 @@ const LABEL_MAX = 24;
  * clicking it sends dl-node-select. A hidden list of buttons mirrors the nodes so the graph works with the keyboard and screen readers (Tab to a node, Enter to choose it).
  * The view can be moved and zoomed: drag to pan, turn the mouse wheel to zoom around the pointer, double-click (or the ⟲ button) to reset; +, − and 0 work from the node buttons.
  * Attributes no-zoom (a fixed view) and no-controls (hide the three buttons) turn this off. Property: view ({ k, x, y }); methods zoomBy(factor), resetView(); event dl-view with the new view.
- * Properties: nodes, edges, positions (a Map or an object of id to {x, y} in pixels, when you do your own layout), nodeColors (type to colour; "doc" accent and anything else amber by default),
+ * Properties: size (the drawing area, { w, h } in pixels, measured now: use it to lay the nodes out yourself), nodes, edges, positions (a Map or an object of id to {x, y} in pixels, when you do your own layout), nodeColors (type to colour; "doc" accent and anything else amber by default),
  * edgeStyles (edge kind to { color, dash }). Attributes: focus, label (accessible name). Methods: redraw().
  * Events: dl-node-select with { id, node }. CSS custom properties: --dl-graph-height (default 300px). Parts: graph, canvas, nodes.
  */
@@ -57,6 +57,7 @@ export class DlGraph extends DlElement {
   get focusId(): string { return this.str("focus") || this.#nodes[0]?.id || ""; }
   set focusId(id: string) { this.setStr("focus", id); }
   redraw(): void { this.#draw(); }
+  get size(): { w: number; h: number } { return this.rendered ? { w: this.#canvas.clientWidth, h: this.#canvas.clientHeight } : { w: 0, h: 0 }; }
   /** The current pan and zoom: scale k, and the offset in pixels. */
   get view(): { k: number; x: number; y: number } { return { ...this.#view }; }
   /** Zooms around the middle of the picture (factor 2 doubles the size). */

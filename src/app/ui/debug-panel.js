@@ -7,24 +7,8 @@ import { pending, workerDevice } from "../llm/worker-client.js";
 import { webPrefs } from "../search/web.js";
 import { state } from "../state.js";
 
-export const dbgOn = new Set(["log", "info", "warn", "error"]);
-state.dbgWorker = true, state.dbgTimer = null, state.dbgTabName = "console", state.lastState = {};
-const hhmmss = t => new Date(t).toISOString().slice(11, 23);
-export const dbgVisible = e => dbgOn.has(e.level) && (state.dbgWorker || e.src !== "worker");
-export function dbgRow(e) {
-  const r = document.createElement("div");
-  r.className = "lg lv-" + e.level;
-  r.textContent = `${hhmmss(e.t)} ${e.level.toUpperCase()} ${e.src === "worker" ? "[worker] " : ""}${e.text}`;
-  return r;
-}
-export function dbgRender() {
-  const box = $("dbgLog");
-  box.innerHTML = "";
-  const f = document.createDocumentFragment();
-  dbg.entries.filter(dbgVisible).slice(-500).forEach(e => f.append(dbgRow(e)));
-  box.append(f);
-  box.scrollTop = box.scrollHeight;
-}
+state.dbgTimer = null, state.dbgTabName = "console", state.lastState = {};
+// The console itself is a <dl-log-view>: ui/wire.js feeds it, and its levels and hide-src attributes are the filters.
 export function updateBadge() {
   const b = $("dbgBadge");
   b.hidden = !dbg.errCount;
@@ -83,17 +67,20 @@ export async function renderState() {
     box.append(r);
   }
 }
+/** Shows a tab (the tabs element sends dl-change when it changes, see ui/wire.js) and starts or stops what that tab needs. */
 export function dbgTab(name) {
   state.dbgTabName = name;
-  document.querySelectorAll("#dbgHead .tab").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
-  $("dbgConsole").hidden = name !== "console";
-  $("dbgState").hidden = name !== "state";
-  clearInterval(state.dbgTimer);
-  if (name === "console") dbgRender();
-  else { renderState(); state.dbgTimer = setInterval(renderState, 1000); }
+  $("dbgTabs").selected = name;
+  dbgSync();
 }
-export const logText = () => dbg.entries.filter(dbgVisible)
-  .map(e => `${hhmmss(e.t)} ${e.level.toUpperCase()} ${e.src === "worker" ? "[worker] " : ""}${e.text}`).join("\n");
+/** The State tab refreshes every second while it is showing; the Console tab jumps to the newest line. */
+export function dbgSync() {
+  clearInterval(state.dbgTimer);
+  if ($("dbg").hidden) return;
+  if (state.dbgTabName === "state") { renderState(); state.dbgTimer = setInterval(renderState, 1000); }
+  else $("dbgLog").scrollToEnd();
+}
+export const logText = () => $("dbgLog").text();
 export async function copyText(btn, text) {
   const label = btn.textContent;
   try { await navigator.clipboard.writeText(text); btn.textContent = "Copied ✓"; }

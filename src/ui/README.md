@@ -161,3 +161,36 @@ Vite compiles the TypeScript and inlines the `.html` and `.css` files (`?raw` im
 ## Light, dark and system themes
 
 Import `@doclab/lib-ui/theme.css` once in the application entry point, then set `data-dl-theme="light"`, `"dark"` or `"system"` on the document root or a container. `system` follows the OS setting. With no theme attribute, components retain their existing dark defaults and continue to read the legacy app colour variables. For scoped overrides, set `--dl-theme-*` palette variables on the themed container. The stylesheet themes library components, not legacy app markup.
+
+## Testing
+
+`npm test` (from the project root) runs every unit test: the app's (`*.test.js`) and this library's (`*.test.ts`, next to the component they test).
+`npm test -- src/ui/tabs` runs only the test files whose path contains that text. The TypeScript is loaded by `src/ui/testing/register.mjs` (Node 20.6 or later), which resolves
+extensionless imports and `?raw` files like the bundler does and turns `.ts` into JavaScript with the project's own TypeScript.
+
+The elements need a DOM, so the tests run on a small emulator written for this project (`src/ui/testing/dom/`, no dependencies). It covers what the library uses:
+the node tree, parsing and serialising, selectors, events (capture, bubbling, shadow DOM retargeting, composed paths, default actions such as a checkbox click or Escape on a dialog),
+custom elements with shadow DOM, slots and form association (`ElementInternals`), form controls with validation and `FormData`, focus, `MutationObserver`, `<dialog>`, `<details>`,
+a recording `<canvas>`, `matchMedia`, animation frames, the clipboard and storage. It has **no layout**: every box is zero until a test sets one with `box()` or `resize()`.
+It is checked against browser behaviour by `src/ui/testing/dom.test.ts` and `forms.test.ts`.
+
+A test file starts with the setup (which installs the emulator before the library is loaded) and then uses the helpers:
+
+    import "../testing/setup";
+    import { test } from "node:test";
+    import assert from "node:assert/strict";
+    import { cleanup, click, inner, mount, record, settle } from "../testing";
+    import "../index";
+
+    test("a button clicks", () => {
+      const b = mount("<dl-button>Save</dl-button>");
+      const clicks = record(b, "click");
+      click(inner(b, "button"));
+      assert.equal(clicks.length, 1);
+      cleanup();
+    });
+
+The helpers (`src/ui/testing/index.ts`): `mount`, `cleanup`, `settle` (microtasks and 0 ms timers: slot changes, mutation observers, toggle events), `frame`, `box` and `resize` (give an element a size),
+`media` (make a media query match), `click`, `press` (a key with a browser's default actions for buttons and checkboxes), `type` and `enter` (what typing does to a native control), `commit`,
+`inner` (a part of a component's shadow DOM), `shadowText`, `record` (collect events) and `clipboard`.
+Things the emulator cannot show, such as layout, painting and the top layer, still need a browser; the browser checks used while building the library remain the way to see those.

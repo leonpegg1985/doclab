@@ -35,6 +35,8 @@ export class DlComposer extends DlElement {
   set value(text: string) { this.#field.value = text; }
   get optionsOpen(): boolean { return !this.$(".opts").hidden; }
 
+  /** Puts the cursor in the text field (and not on the options button, which would be the last thing the keyboard visited). */
+  override focus(options?: FocusOptions): void { this.#field.focus(options); }
   clear(): void { this.#field.value = ""; }
   openOptions(): void { this.#setOptions(true); }
   closeOptions(): void { this.#setOptions(false); }

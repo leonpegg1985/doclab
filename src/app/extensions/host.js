@@ -310,8 +310,9 @@ export function createExtensionHost(bridge) {
     if (!msgActions.size) return;
     const bar = document.createElement("div");
     bar.className = "msg-actions";
+    bar.slot = "actions";                         // <dl-message> shows what is in its "actions" slot under the answer
     for (const a of msgActions.values()) {
-      const b = document.createElement("button");
+      const b = document.createElement("dl-button");
       b.textContent = a.label; if (a.title) b.title = a.title;
       b.onclick = async () => { try { await a.run({ ...info, el }); } catch (e) { bridge.showBanner({ level: "error", title: `${a.ext}: action failed`, message: e.message }); } };
       bar.append(b);
@@ -323,21 +324,19 @@ export function createExtensionHost(bridge) {
   async function runCmd(c) {
     try { await c.run(); } catch (e) { bridge.showBanner({ level: "error", title: "Command failed", message: e.message, timeout: 6000 }); }
   }
+  // The palette is a <dl-panel> holding a filterable <dl-listbox>: typing filters, Arrow keys move, Enter or a click runs the command.
+  let paletteCmds = [], paletteWired = false;
   function openPalette() {
-    const dlg = $("cmdDlg"), q = $("cmdQ"), list = $("cmdList");
-    const render = () => {
-      list.innerHTML = "";
-      const f = q.value.toLowerCase();
-      [...bridge.coreCommands(), ...cmds.values()].filter(c => c.title.toLowerCase().includes(f)).slice(0, 60).forEach(c => {
-        const b = document.createElement("button");
-        b.textContent = c.title + (c.ext ? `  · ${c.ext}` : "");
-        b.onclick = () => { dlg.close(); runCmd(c); };
-        list.append(b);
-      });
-    };
-    q.oninput = render;
-    q.onkeydown = e => { if (e.key === "Enter") list.querySelector("button")?.click(); };
-    q.value = ""; render(); dlg.showModal(); q.focus();
+    const panel = $("cmdDlg"), list = $("cmdList");
+    if (!paletteWired) {
+      paletteWired = true;
+      list.addEventListener("dl-select", e => { const c = paletteCmds[Number(e.detail.value)]; panel.close(); if (c) runCmd(c); });
+    }
+    paletteCmds = [...bridge.coreCommands(), ...cmds.values()];
+    list.clear();                                    // first, so the highlight starts at the top again
+    list.items = paletteCmds.map((c, i) => ({ value: String(i), label: c.title, hint: c.ext || "" }));
+    panel.show();
+    list.focus();
   }
   addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); } });
 

@@ -24,8 +24,9 @@ export async function pushLocalConfig() {
   reg?.active?.postMessage({ type: "doclab-local-config", enabled: cfg.enabled, base: resolveBase(cfg.base, location.href) });
 }
 let lmToken = 0, lmCtl = null;
-export function openLocalModels() { closeDrawers(); $("lmPanel").hidden = false; renderLocalModels(); }
-export function closeLocalModels() { $("lmPanel").hidden = true; lmToken++; }
+export function openLocalModels() { closeDrawers(); $("lmPanel").show(); renderLocalModels(); }
+export function closeLocalModels() { $("lmPanel").close(); }
+$("lmPanel").addEventListener("dl-close", () => { lmToken++; });       // however it closes, stop any scan in progress
 function lmSection(parent, title, html) {
   const s = mkEl("section", "setsec");
   s.append(mkEl("h4", "", title));

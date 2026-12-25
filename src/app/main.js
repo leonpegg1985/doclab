@@ -1,4 +1,5 @@
 // Entry point: loads every module, then the event wiring, then starts the app.
+import "@doclab/lib-ui";                // registers the <dl-*> elements the page uses
 import "./core/dom.js";
 import "./core/libs.js";
 import "./core/scheduler.js";
@@ -28,7 +29,6 @@ import "./core/util.js";
 import "./docs/save.js";
 import "./chat/save.js";
 import "./search/panel.js";
-import "./chat/composer.js";
 import "./chat/head.js";
 import "./ui/drawers.js";
 import "./ui/views.js";

@@ -28,9 +28,9 @@ $("budget").oninput = e => {
 $("device").onchange = onRuntimeChange;
 $("dtype").onchange = onRuntimeChange;
 $("edit").onclick = openModelEditor;
-$("meClose").onclick = () => closeModelEditor();
+// ✕, Escape and the backdrop all ask first: closeModelEditor() checks for unsaved edits, then closes the panel
+$("mePanel").addEventListener("dl-before-close", e => { e.preventDefault(); closeModelEditor(); });
 $("meCancel").onclick = () => closeModelEditor();
-$("mePanel").onclick = e => { if (e.target === $("mePanel")) closeModelEditor(); };
 $("meSave").onclick = saveModelEditor;
 $("meAdd").onclick = () => {
   state.meDraft.push({ label: "", id: "", thinking: false, pair: "" });
@@ -64,6 +64,4 @@ $("meFile").onchange = async e => {
 };
 pushLocalConfig();
 $("lmBtn").onclick = openLocalModels;
-$("lmClose").onclick = closeLocalModels;
 $("lmRefresh").onclick = () => renderLocalModels();
-$("lmPanel").onclick = e => { if (e.target === $("lmPanel")) closeLocalModels(); };

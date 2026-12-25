@@ -18,6 +18,9 @@
     "preview": "npm run preview -w @doclab/app",
     "build:extensions": "node scripts/build-extensions.js",
     "typecheck": "npm run typecheck -w @doclab/lib-ui",
-    "test": "node --test"
+    "test": "node scripts/test.js",
+    "docs": "node scripts/generate-docs.js",
+    "docs:check": "node scripts/generate-docs.js --check",
+    "report": "node scripts/test-report.js"
   }
 }

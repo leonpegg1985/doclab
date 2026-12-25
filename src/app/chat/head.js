@@ -6,6 +6,7 @@ import { chatPutMany } from "../db/chats.js";
 import { state } from "../state.js";
 
 state.cachedSet = new Set();
+/** Fills the model list in the top bar: every model, marked "● loaded" or "· offline" (cached), and disabled while a model loads or an answer is written. */
 export function renderModelSelect() {
   const sel = $("modelSel");
   sel.innerHTML = "";
@@ -19,12 +20,14 @@ export function renderModelSelect() {
   sel.disabled = state.loading || state.generating;
   try { updateChatHead(); } catch {}   // the chat is created further down at start-up; the head is drawn again once it exists
 }
+/** Shows the chat's title and the selected model (with "loading…" or "loaded") in the top bar. */
 export function updateChatHead() {
   const m = state.models[state.active];
   $("chatTitle").textContent = chat.title || "New chat";
   $("chatModel").textContent = m ? m.label + (state.loading ? " · loading…" : state.loadedId === m.id ? " · loaded" : "") : "";
   $("chatLabel").title = "Rename this chat or change the model";
 }
+/** Turns the title in the top bar into a text box so the chat can be renamed (Enter or leaving it saves, Escape cancels; see `closeChatEdit`). */
 export function openChatEdit() {
   $("chatTitleIn").value = chat.title || "";
   $("chatLabel").hidden = true;
@@ -32,6 +35,10 @@ export function openChatEdit() {
   $("chatTitleIn").focus();
   $("chatTitleIn").select();
 }
+/**
+ * Leaves title editing. A changed, non-empty title is stored; a title typed by hand is never replaced by the automatic one.
+ * @param {boolean} save `true` to keep what was typed, `false` to drop it.
+ */
 export async function closeChatEdit(save) {
   if (!$("chatEdit") || $("chatEdit").hidden) return;
   const t = $("chatTitleIn").value.trim().slice(0, 120);

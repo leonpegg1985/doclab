@@ -40,13 +40,15 @@ export const dx = { roots: [], conts: new Map(), open: new Set(), shown: new Map
 const DX_ICON = { group: "🗂", container: "🗃", folder: "📁", record: "📄", more: "…", loading: "⏳" };
 export function openExplorer() {
   closeDrawers();
-  $("dxPanel").hidden = false;
+  $("dxPanel").show();
   dx.open = new Set(["g:idb", "g:cache"]);
   dx.sel = null; dx.filter = ""; $("dxFilter").value = "";
   $("dxDetail").innerHTML = ""; $("dxDetail").append(mkEl("div", "src", "Select an item to see what it contains."));
   dxReload();
 }
-export function closeExplorer() { $("dxPanel").hidden = true; dx.token++; if (dx.url) { URL.revokeObjectURL(dx.url); dx.url = null; } }
+export function closeExplorer() { $("dxPanel").close(); }
+// however the panel closes (✕, Escape, backdrop, closeExplorer), stop what it was loading and free the preview
+$("dxPanel").addEventListener("dl-close", () => { dx.token++; if (dx.url) { URL.revokeObjectURL(dx.url); dx.url = null; } });
 export async function dxReload() {
   const my = ++dx.token;
   $("dxStatus").textContent = "Reading…";
@@ -142,7 +144,7 @@ export async function dxDelete(refs, label) {
   if (stores.has("docs")) await refresh(); else { if (stores.has("idx")) runIndexing(); if (stores.has("kg")) buildGraph(); }
   if (stores.has("cache")) renderModels();
   const sp = document.getElementById("setPanel");
-  if (sp && !sp.hidden && typeof renderSettings === "function") renderSettings();
+  if (sp?.open && typeof renderSettings === "function") renderSettings();
   dx.sel = null;
   $("dxDetail").innerHTML = ""; $("dxDetail").append(mkEl("div", "src", "Deleted."));
   await dxReload();

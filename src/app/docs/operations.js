@@ -17,6 +17,7 @@ import { ask, warn } from "../ui/dialogs.js";
 import { applyView } from "../ui/views.js";
 
 const changed = () => { saveLayout(); renderList(); };
+/** "New group": asks for a name (refusing one that exists, ignoring case) and adds the group, opened, to the tree. */
 export async function opNewGroup() {
   const v = await ask({ title: "New group", fields: [{ id: "name", label: "Group name" }], ok: "Create" });
   const name = v?.name.trim();
@@ -54,6 +55,11 @@ async function opDeleteGroup(gid) {
   state.layout.groups = state.layout.groups.filter(x => x.id !== gid);
   changed();
 }
+/**
+ * "New folder": asks for a name and adds an (empty) folder inside a group or another folder.
+ * @param {string | null} gid The group, or `null` for Ungrouped.
+ * @param {string} parent The folder it goes in (`""` for the top of the group).
+ */
 export async function opNewFolder(gid, parent) {
   const v = await ask({ title: parent ? `New folder in “${lastSeg(parent)}”` : "New folder", fields: [{ id: "name", label: "Folder name" }], ok: "Create" });
   const name = norm(v?.name || "");
@@ -108,6 +114,12 @@ async function opMove(n) {
   if (!v) return;
   doMove({ gid: n.gid, path: n.path }, v.group || null, norm(v.folder));
 }
+/**
+ * Moves a folder or page node to another group and/or folder, refusing to move a folder into itself. Pages inside move with it.
+ * @param {{ gid: string | null, path: string }} src What to move.
+ * @param {string | null} toGid The group it goes to.
+ * @param {string} toParent The folder it goes in (`""` for the top of the group).
+ */
 export function doMove(src, toGid, toParent) {
   const nb = joinP(toParent, lastSeg(src.path));
   if (toGid === src.gid && under(toParent, src.path)) return warn("Can't move there", "A folder can't be moved into itself.");
@@ -116,6 +128,12 @@ export function doMove(src, toGid, toParent) {
   openKeys.add(keyOf(toGid, toParent, !toParent)); saveOpen();
   changed();
 }
+/**
+ * Deletes pages for good (from the database and, when a folder is connected, from the folder), forgets their place in the tree, announces `doc:deleted`,
+ * closes the page if it was open and reloads the library. Callers ask the user first.
+ * @param {string[]} names The pages' names.
+ * @returns {Promise<void>}
+ */
 export async function deletePages(names) {
   await delDocs(names);
   names.forEach(n => delete state.layout.assign[n]);
@@ -132,6 +150,12 @@ async function opDeleteSubtree(n, label) {
   state.layout.folders = state.layout.folders.filter(f => !(folderGid(f, ids) === n.gid && under(norm(f.path), n.path)));
   await deletePages(names);
 }
+/**
+ * The right-click / ⋯ menu entries for a tree node.
+ * @param {object} n The node from `buildTree`.
+ * @param {"group" | "folder" | "page"} kind
+ * @returns {Array<{ label: string, danger?: boolean, run: () => void }>} Entries for `showMenu`: rename, new page or folder, move, open, edit, delete (with confirmations).
+ */
 export function menuFor(n, kind) {
   const gid = n.gid;
   if (kind === "group") return gid ? [
@@ -164,6 +188,12 @@ export function menuFor(n, kind) {
   } });
   return items;
 }
+/**
+ * "New page": asks for a title, picks a free name from it (`title`, `title-2`, …) and opens the editor with a starter page (title, created date, empty tags, a heading).
+ * The page is only stored when the editor saves it.
+ * @param {string | null} gid The group it will be in.
+ * @param {string} [folderPath] The folder it will be in.
+ */
 export async function opNewPage(gid, folderPath = "") {
   const v = await ask({ title: "New page", fields: [{ id: "title", label: "Title" }], ok: "Create" });
   const title = v?.title.trim();

@@ -5,6 +5,13 @@ import { gOf, groupIds, joinP, labelOf, lastSeg, metaOf, norm, parentOf, setPlac
 import { listOf, tagsOf } from "./meta.js";
 import { state } from "../state.js";
 
+/**
+ * Builds the document tree from the pages and the layout: one root per group (plus "Ungrouped"), folders from each page's path, and the pages as leaves.
+ * Two pages with the same place get a short suffix from their names so neither is lost. Every node gets a `count` of the pages under it.
+ * @param {Array<object>} list The pages to show (all of them, or the search results).
+ * @param {boolean} withFolders Also add the empty folders the user made (leave them out while searching).
+ * @returns {Map<string | null, object>} Group id to root node `{ seg, path, gid, children: Map, doc, count, name }`.
+ */
 export function buildTree(list, withFolders) {
   const ids = groupIds();
   const roots = new Map();
@@ -47,7 +54,16 @@ export function buildTree(list, withFolders) {
   roots.forEach(count);
   return roots;
 }
+/** Pages that the last `matchSet()` found only through the knowledge graph (their text does not contain the search words); the tree marks them. */
 export let graphOnly = new Set();   // pages shown only because the knowledge graph relates them to the query
+/**
+ * The pages that match a search. Words match a page's title, path, name, aliases, tags and description, and the words in its text; `#tag` matches tags (and sub-tags),
+ * `key:value` matches a property; pages the knowledge graph relates to the words are added too.
+ * @param {string} qraw What was typed.
+ * @returns {Set<string> | null} Names of the matching pages, or `null` for an empty search (everything matches).
+ * @example
+ * matchSet("#js status:draft");   // pages tagged js whose status property contains "draft"
+ */
 export function matchSet(qraw) {
   graphOnly = new Set();
   const q = (qraw || "").trim().toLowerCase();
@@ -88,9 +104,29 @@ export function matchSet(qraw) {
   for (const d of state.docs) if ((!text || textHit.has(d.name)) && metaOK(d)) hit.add(d.name);
   return hit;
 }
+/**
+ * Is a path the same as, or inside, a folder?
+ * @example
+ * under("guides/setup/intro", "guides");   // true
+ * under("guidelines", "guides");           // false
+ */
 export const under = (p, base) => p === base || p.startsWith(base + "/");
+/** The group a stored folder belongs to, or `null` when it has none or the group was deleted. */
 export const folderGid = (f, ids) => (f.g && ids.has(f.g) ? f.g : null);
+/**
+ * The pages inside a folder (including its subfolders) of a group.
+ * @param {string | null} gid
+ * @param {string} path
+ * @returns {object[]}
+ */
 export const docsUnder = (gid, path) => { const ids = groupIds(); return state.docs.filter(d => gOf(d, ids) === gid && under(vpOf(d), path)); };
+/**
+ * Moves a folder: every page and folder under `path` goes to the new base path, in the same or another group. Call `saveLayout()` afterwards.
+ * @param {string | null} gid The group it is in now.
+ * @param {string} path The folder.
+ * @param {string | null} toGid The group it goes to.
+ * @param {string} newBase Its new path.
+ */
 export function rebase(gid, path, toGid, newBase) {
   const ids = groupIds();
   for (const d of docsUnder(gid, path)) setPlace(d, toGid, newBase + vpOf(d).slice(path.length));
@@ -98,6 +134,11 @@ export function rebase(gid, path, toGid, newBase) {
     folderGid(f, ids) === gid && under(norm(f.path), path)
       ? { g: toGid, path: newBase + norm(f.path).slice(path.length) } : f);
 }
+/**
+ * Removes a folder but keeps what is in it: pages and subfolders move up to the folder's parent. Call `saveLayout()` afterwards.
+ * @param {string | null} gid
+ * @param {string} path
+ */
 export function dissolveFolder(gid, path) {
   const ids = groupIds(), parent = parentOf(path);
   const map = p => joinP(parent, p.slice(path.length + 1));

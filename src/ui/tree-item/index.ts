@@ -5,7 +5,9 @@ import css from "./tree-item.css?raw";
 /**
  * <dl-tree-item label="Guides" value="guides" expanded> <dl-tree-item label="Intro" value="intro"></dl-tree-item> </dl-tree-item>
  * One entry of a <dl-tree>. Nest items inside an item to make it a branch. The tree handles clicks and keys; the item only shows its state.
- * Attributes: label (or the "label" slot), value (defaults to the label), expanded, selected, disabled, leaf (never shows an expander, even with children).
+ * Attributes: label (or the "label" slot), value (defaults to the label), expanded, selected, disabled, leaf (never shows an expander, even with children),
+ * lazy (shows an expander although the children are not in the page yet: listen for dl-toggle and add them when it opens),
+ * toggle-only (clicking the row or pressing Enter opens or closes it instead of selecting it), no-drag (it cannot be dragged or moved with the keys in a reorderable tree).
  * Slots: default (child items), "label", "icon", "count" (a number or text on the right), "actions" (buttons shown on hover and focus).
  * Parts: row, chevron, icon, label, count, actions, children. Events: dl-toggle, with detail { expanded }, when it opens or closes.
  * CSS custom properties: --dl-tree-indent (how far each level moves in, default 16px).
@@ -14,7 +16,7 @@ export class DlTreeItem extends DlElement {
   static override tag = "dl-tree-item";
   static override html = html;
   static override css = css;
-  static override observed = ["label", "expanded", "selected", "disabled", "leaf"] as const;
+  static override observed = ["label", "expanded", "selected", "disabled", "leaf", "lazy"] as const;
 
   get label(): string { return this.str("label"); }
   set label(value: string) { this.setStr("label", value); }
@@ -29,8 +31,8 @@ export class DlTreeItem extends DlElement {
 
   /** The items directly inside this one. */
   get items(): DlTreeItem[] { return [...this.children].filter((el): el is DlTreeItem => el.localName === "dl-tree-item"); }
-  /** True when it has child items (and is not marked leaf). */
-  get branch(): boolean { return !this.bool("leaf") && this.items.length > 0; }
+  /** True when it has child items, or is marked lazy (and is not marked leaf). */
+  get branch(): boolean { return !this.bool("leaf") && (this.items.length > 0 || this.bool("lazy")); }
   get parentItem(): DlTreeItem | null {
     const parent = this.parentElement;
     return parent?.localName === "dl-tree-item" ? (parent as DlTreeItem) : null;
