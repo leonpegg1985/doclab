@@ -1,0 +1,12 @@
+{
+  "id": "doclab-docusaurus-docs",
+  "name": "Process Docusaurus / MDX documentation",
+  "version": "1.0.0",
+  "description": "Cleans up MDX imports, JSX wrappers, admonitions and tabs in Docusaurus-style documentation.",
+  "author": "DocLab",
+  "apiVersion": 1,
+  "main": "index.js",
+  "requires": [
+    "doclab-importer"
+  ]
+}

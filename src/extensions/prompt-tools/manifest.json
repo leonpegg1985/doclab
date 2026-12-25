@@ -1,0 +1,43 @@
+{
+  "id": "prompt-tools",
+  "name": "Prompt Tools",
+  "version": "1.0.0",
+  "description": "Adds a persona to the system prompt, limits question length, tidies answers and adds a Summarize command.",
+  "author": "DocLab examples",
+  "apiVersion": 1,
+  "main": "index.js",
+  "permissions": [
+    "chat",
+    "docs.read",
+    "docs.write",
+    "llm",
+    "commands",
+    "ui"
+  ],
+  "settings": [
+    {
+      "key": "persona",
+      "label": "Persona",
+      "type": "select",
+      "options": [
+        "default",
+        "concise",
+        "teacher",
+        "reviewer"
+      ],
+      "default": "concise"
+    },
+    {
+      "key": "includeDate",
+      "label": "Tell the model today's date",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "key": "maxQuestion",
+      "label": "Max question length",
+      "type": "number",
+      "default": 2000
+    }
+  ]
+}

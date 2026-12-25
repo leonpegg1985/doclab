@@ -1,0 +1,18 @@
+{
+  "id": "doclab-source-gitlab",
+  "name": "Import source: GitLab",
+  "version": "1.0.0",
+  "description": "Adds GitLab projects (gitlab.com or self-hosted) as a documentation source.",
+  "author": "DocLab",
+  "apiVersion": 1,
+  "main": "index.js",
+  "permissions": [
+    "network"
+  ],
+  "hosts": [
+    "gitlab.com"
+  ],
+  "requires": [
+    "doclab-importer"
+  ]
+}

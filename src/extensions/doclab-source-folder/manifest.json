@@ -1,0 +1,12 @@
+{
+  "id": "doclab-source-folder",
+  "name": "Import source: local folder",
+  "version": "1.0.0",
+  "description": "Adds a folder on this device as a documentation source.",
+  "author": "DocLab",
+  "apiVersion": 1,
+  "main": "index.js",
+  "requires": [
+    "doclab-importer"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "doclab-mdn-docs",
+  "name": "Process MDN Web Docs",
+  "version": "1.0.0",
+  "description": "Imports and converts MDN Web Docs (github.com/mdn/content) into DocLab pages: macros become plain text, internal links point at your pages. Adds one import preset per MDN section.",
+  "author": "DocLab",
+  "apiVersion": 1,
+  "main": "index.js",
+  "requires": [
+    "doclab-importer",
+    "doclab-source-github"
+  ]
+}

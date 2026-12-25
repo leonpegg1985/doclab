@@ -1,0 +1,13 @@
+{
+  "id": "doclab-nodejs-docs",
+  "name": "Process Node.js documentation",
+  "version": "1.0.0",
+  "description": "Converts the Node.js API documentation (doc/api) into DocLab pages: version history, stability notes, module aliases.",
+  "author": "DocLab",
+  "apiVersion": 1,
+  "main": "index.js",
+  "requires": [
+    "doclab-importer",
+    "doclab-source-github"
+  ]
+}

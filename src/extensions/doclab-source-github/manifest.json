@@ -1,0 +1,19 @@
+{
+  "id": "doclab-source-github",
+  "name": "Import source: GitHub",
+  "version": "1.0.0",
+  "description": "Adds GitHub repositories as a documentation source.",
+  "author": "DocLab",
+  "apiVersion": 1,
+  "main": "index.js",
+  "permissions": [
+    "network"
+  ],
+  "hosts": [
+    "api.github.com",
+    "raw.githubusercontent.com"
+  ],
+  "requires": [
+    "doclab-importer"
+  ]
+}

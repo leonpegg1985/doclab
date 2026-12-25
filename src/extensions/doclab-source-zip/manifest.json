@@ -1,0 +1,21 @@
+{
+  "id": "doclab-source-zip",
+  "name": "Import source: ZIP archive",
+  "version": "1.0.0",
+  "description": "Adds ZIP files and links to ZIP archives as a documentation source.",
+  "author": "DocLab",
+  "apiVersion": 1,
+  "main": "index.js",
+  "permissions": [
+    "network"
+  ],
+  "hosts": [
+    "github.com",
+    "codeload.github.com",
+    "raw.githubusercontent.com",
+    "gitlab.com"
+  ],
+  "requires": [
+    "doclab-importer"
+  ]
+}

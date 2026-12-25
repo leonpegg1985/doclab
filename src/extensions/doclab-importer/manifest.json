@@ -1,0 +1,15 @@
+{
+  "id": "doclab-importer",
+  "name": "Documentation importer",
+  "version": "1.0.0",
+  "description": "Imports documentation from sources and exposes lifecycle hooks so other extensions can process it.",
+  "author": "DocLab",
+  "apiVersion": 1,
+  "main": "index.js",
+  "permissions": [
+    "ui",
+    "docs.read",
+    "docs.write",
+    "commands"
+  ]
+}

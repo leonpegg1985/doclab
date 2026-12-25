@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg">
+<style>
+#splash{position:fixed;inset:0;z-index:1000;background:#0f1115;display:flex;align-items:center;justify-content:center;transition:opacity .3s}
+#splash.out{opacity:0;pointer-events:none}
+.sp-card{width:min(86vw,340px);text-align:center;color:#e6e8ee;font-family:system-ui,sans-serif}
+.sp-card img{width:72px;height:72px;border-radius:18px}
+.sp-title{font-size:22px;font-weight:650;margin:12px 0 4px;letter-spacing:.2px}
+.sp-bar{height:6px;border-radius:99px;background:#1b1f27;overflow:hidden;margin:16px 0 10px}
+.sp-bar i{display:block;height:100%;width:6%;background:#6ea8ff;border-radius:inherit;transition:width .35s ease}
+#spText{font-size:13px;color:#8b93a5;min-height:36px;line-height:1.4}
+.sp-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.sp-btns button{background:#171a21;color:#e6e8ee;border:1px solid #2a2f3a;border-radius:8px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.sp-btns button:hover{border-color:#6ea8ff}
+#splash.fail .sp-bar i{background:#ff6b81}
+#splash.fail #spText{color:#ff9aa8}
+@keyframes spPulse{50%{opacity:.5}}
+#splash:not(.fail):not(.warn) .sp-bar i{animation:spPulse 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){#splash,.sp-bar i{transition:none;animation:none!important}}
+</style>
+<meta name="theme-color" content="#0f1115">
+<title>DocLab</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--line:#2a2f3a;--fg:#e6e8ee;--mut:#8b93a5;--acc:#6ea8ff;--side:310px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+#app{height:100dvh;display:flex;position:relative}
+button,select,input:not([type=checkbox]):not([type=range]),textarea{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;font-size:16px;min-height:40px}
+button{cursor:pointer}button:hover{border-color:var(--acc)}
+button:disabled,textarea:disabled,select:disabled{opacity:.5;cursor:not-allowed}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc)}
+.row{display:flex;gap:8px;margin:8px 0;align-items:center}
+.src{font-size:12px;color:var(--mut)}
+label{cursor:pointer}
+
+/* ── panes (drawers on mobile, columns on desktop) ── */
+.pane{position:fixed;top:0;bottom:0;width:min(88vw,340px);background:var(--panel);z-index:30;overflow:auto;overscroll-behavior:contain;
+  padding:12px 12px calc(16px + env(safe-area-inset-bottom));padding-top:calc(12px + env(safe-area-inset-top));transition:transform .22s ease}
+#docsPane{left:0;transform:translateX(-104%);border-right:1px solid var(--line)}
+#modelPane{right:0;transform:translateX(104%);border-left:1px solid var(--line)}
+#docsPane.open,#modelPane.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.6)}
+.pane-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.pane-head b{font-size:16px}
+.pane h4{margin:14px 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20}
+
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+#top{display:flex;gap:8px;align-items:center;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top));background:var(--panel);border-bottom:1px solid var(--line)}
+#top button{width:44px;padding:0;flex:none}
+/* chat title + model: plain text in the top bar; clicking turns each into an editable field that keeps the same look */
+#chatHead{flex:1;min-width:0;display:flex;align-items:center}
+#top #chatLabel{width:auto;flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;text-align:left;background:transparent;border:0;border-radius:8px;padding:2px 8px;min-height:44px;line-height:1.25}
+#top #chatLabel:hover{background:rgba(255,255,255,.05);border:0}
+#chatTitle{font-size:17px;font-weight:600;color:var(--fg);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chatModel{font-size:12px;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chatEdit{flex:1;min-width:0;display:flex;flex-direction:column;gap:0}
+#chatEdit input,#chatEdit select{background:transparent;border:0;border-radius:6px;box-shadow:inset 0 -1px 0 var(--line);padding:1px 8px;min-height:0;width:100%;outline:none;text-overflow:ellipsis}
+#chatEdit input:focus,#chatEdit select:focus{box-shadow:inset 0 -2px 0 var(--acc)}
+#chatTitleIn{font-size:17px;font-weight:600;line-height:1.3;color:var(--fg)}
+#modelSel{font-size:12px;line-height:1.4;color:var(--mut);appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:20px!important;
+  background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238b93a5' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 8px center}
+#modelSel option{background:var(--panel);color:var(--fg)}
+#topbar{height:3px;flex:none}
+#topbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+#mainBody{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;padding:8px 10px 0;max-width:900px;width:100%;margin:0 auto}
+#status{min-height:18px;color:var(--mut);font-size:12px;margin-bottom:4px}
+#log{flex:1;overflow:auto;overscroll-behavior:contain;padding-bottom:8px}
+#log:empty::before{content:"Ask a question about your documentation. Import .md files, documentation sources or web results from the left menu.";display:block;color:var(--mut);text-align:center;padding:32px 12px}
+#composer{padding:8px 10px;background:var(--panel);border-top:1px solid var(--line)}
+#composer>*{max-width:900px;margin-left:auto;margin-right:auto}
+#opts{position:absolute;right:0;bottom:calc(100% + 10px);z-index:20;min-width:200px;display:flex;flex-direction:column;gap:2px;padding:6px;font-size:14px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+#opts label{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border-radius:8px}
+#opts label:hover{background:var(--bg)}
+#opts button{min-height:32px;padding:2px 10px;font-size:13px}
+#optsBtn{position:relative;width:44px;min-height:44px;padding:0;flex:none;display:flex;align-items:center;justify-content:center;color:var(--mut)}
+#optsBtn[aria-expanded=true]{color:var(--acc);border-color:var(--acc)}
+#optsBtn.flag::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.inrow{position:relative;display:flex;gap:8px;align-items:flex-end}
+#q{flex:1;resize:none;max-height:140px;line-height:1.4}
+#send,#stop{min-height:44px;padding:0 16px}
+
+/* reader overlay */
+#reader{position:absolute;inset:0;background:var(--bg);z-index:10;display:flex;flex-direction:column}
+#readerHead{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+#readerHead b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#viewer{flex:1;overflow:auto;padding:12px 2px 24px;overflow-wrap:anywhere}
+#viewer pre{background:#0a0c10;padding:12px;border-radius:8px;overflow:auto}
+#viewer code{font-family:ui-monospace,monospace;font-size:13px}
+#viewer img{max-width:100%}
+#viewer a{color:var(--acc)}
+#viewer table{border-collapse:collapse;display:block;overflow:auto}#viewer td,#viewer th{border:1px solid var(--line);padding:4px 8px}
+
+/* library tree */
+#list{margin-top:6px}
+.tn{display:flex;align-items:center;gap:2px;min-height:40px;padding:0 2px 0 calc(2px + var(--d,0) * 14px);border-radius:8px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.tn:hover{background:var(--bg)}
+.tn.on{background:var(--bg);box-shadow:inset 3px 0 0 var(--acc)}
+.tn.group{font-weight:600;margin-top:6px}
+.tn.dropok{outline:2px dashed var(--acc);outline-offset:-2px}
+.tn .chev,.tn .more{width:30px;min-height:34px;padding:0;border:0;background:transparent;color:var(--mut);flex:none}
+.tn .ico{width:22px;text-align:center;flex:none}
+.tn .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:2px}
+.tn .cnt{font-size:11px;color:var(--mut);padding:0 4px;flex:none}
+#ctxMenu{position:fixed;z-index:60;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;min-width:210px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+#ctxMenu button{display:block;width:100%;text-align:left;border:0;background:transparent;min-height:42px}
+#ctxMenu button:hover{background:var(--bg)}
+#ctxMenu .danger,#ctxOk.danger{color:#ff8da0}
+.fld{display:flex;flex-direction:column;gap:4px;margin:10px 0}
+.fld.chk{flex-direction:row;align-items:center;gap:8px}
+
+/* docs list (legacy) */
+.doc{padding:10px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;min-height:44px;align-items:center}
+.doc:hover,.doc.on{background:var(--bg)}
+.doc span:first-child{overflow:hidden;text-overflow:ellipsis}
+mark{background:#5a4b00;color:#fff}
+
+/* messages */
+.msg{margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--panel);overflow-wrap:anywhere}
+.msg.user{border-left:3px solid var(--acc);white-space:pre-wrap;background:var(--bg)}
+.msg pre{overflow:auto;background:#0a0c10;padding:10px;border-radius:8px}
+.msg button{font-size:12px;min-height:32px;padding:2px 10px;margin-top:6px}
+details.think{color:var(--mut);font-size:13px;margin-bottom:6px;white-space:pre-wrap}
+
+/* banner */
+#banner{display:flex;align-items:flex-start;gap:10px;margin:0 0 8px;padding:10px 12px;border:1px solid var(--line);border-left-width:4px;border-radius:10px;background:var(--panel);font-size:13px;line-height:1.45;animation:fadeIn .2s ease}
+#bannerBody{flex:1;min-width:0}
+#bannerBody b{display:block;margin-bottom:1px}
+#bannerMsg{color:var(--mut);word-break:break-word}
+#banner button{padding:3px 9px;font-size:13px;min-height:32px}
+#bannerClose{background:transparent;border-color:transparent;color:var(--mut)}
+#banner.warn{border-left-color:#e0b341}#banner.warn #bannerTitle{color:#e0b341}
+#banner.error{border-left-color:#ff6b81}#banner.error #bannerTitle{color:#ff9aa8}
+#banner.info{border-left-color:var(--acc)}#banner.info #bannerTitle{color:var(--acc)}
+
+/* model cards */
+#models{display:grid;gap:8px;margin:4px 0 8px}
+.mcard{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px 10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;overflow:hidden;transition:border-color .15s,background .15s}
+.mcard::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:transparent}
+.mcard:hover{border-color:var(--acc)}
+.mcard:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mcard b{display:block;font-weight:600;font-size:14px}
+.mcard small{display:block;margin-top:2px;max-width:150px;color:var(--mut);font-size:11px;font-family:ui-monospace,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcard.active{border-color:var(--acc);background:linear-gradient(90deg,rgba(110,168,255,.12),transparent 70%)}
+.mcard.active::before{background:var(--acc)}
+.mcard.active::after{content:"";position:absolute;top:8px;right:8px;width:6px;height:6px;border-radius:50%;background:#6fd08c;animation:pulse 2s infinite}
+.mcard.busy{opacity:.55;pointer-events:none;filter:saturate(.6)}
+.mcard>div:last-child{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;line-height:18px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.tag.ok{color:#6fd08c;border-color:rgba(111,208,140,.5);background:rgba(111,208,140,.08)}
+.tag.think{color:#e0b341;border-color:rgba(224,179,65,.5);background:rgba(224,179,65,.08)}
+#thinkRow{gap:14px;flex-wrap:wrap}
+#thinkRow label{display:flex;align-items:center;gap:6px}
+#thinkRow label:has(input:disabled){opacity:.5;cursor:not-allowed}
+#budgetRow.off{opacity:.45;pointer-events:none}
+#budgetRow input{padding:0;min-height:0}
+
+/* download panel */
+#dl{margin:6px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);animation:fadeIn .2s ease}
+#dlTitle{font-weight:600;color:var(--fg)}
+#dlStats{font-variant-numeric:tabular-nums;color:var(--mut);font-size:12px}
+.bar{position:relative;height:8px;border-radius:999px;overflow:hidden;background:#0a0c10;border:1px solid var(--line);margin-top:6px}
+.bar i{display:block;height:100%;width:0;border-radius:inherit;background-size:24px 24px;background-image:linear-gradient(135deg,rgba(255,255,255,.18) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.18) 50%,rgba(255,255,255,.18) 75%,transparent 75%),linear-gradient(90deg,#4f8ef7,var(--acc));animation:stripes 1s linear infinite;transition:width .2s ease-out}
+.bar.done i{background:#6fd08c;animation:none}
+#dlFiles{margin-top:8px;max-height:130px;overflow:auto}
+.frow{margin-top:6px;font-size:12px;color:var(--mut)}
+.frow span{display:flex;justify-content:space-between;gap:10px}
+.frow b{font-weight:400;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frow em{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
+.frow .bar{height:4px;margin-top:3px}
+#stop{background:#3a1f24;border-color:#7a3340;color:#ff9aa8}
+
+/* settings */
+#setPanel{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.55);display:flex;justify-content:center;align-items:flex-start;padding:max(env(safe-area-inset-top),12px) 10px 10px}
+#setCard{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(100%,640px);max-height:calc(100dvh - 24px);overflow:auto;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.setsec{margin:0 0 14px}
+.setsec h4{margin:10px 0 2px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.setsec>.src{margin-bottom:4px}
+.setrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #1d222b}
+.setrow .smain{flex:1;min-width:0;overflow-wrap:anywhere}
+.setrow button{flex:none;min-height:36px;padding:2px 14px}
+.setrow button.danger,.setrow .danger{color:#ff8da0}
+
+/* settings sidebar */
+.sec{border-bottom:1px solid var(--line)}
+.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:46px;font-weight:600;font-size:14px}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary::after{content:"▸";margin-left:auto;color:var(--mut);transition:transform .15s}
+.sec[open]>summary::after{transform:rotate(90deg)}
+.sec>*:last-child{margin-bottom:12px}
+#dl{margin:8px 0}
+
+/* model list editor */
+#mePanel{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.55);display:flex;justify-content:center;align-items:flex-start;padding:max(env(safe-area-inset-top),12px) 10px 10px}
+#meCard{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(100%,600px);max-height:calc(100dvh - 24px);overflow:auto;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.mecard{border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0;background:var(--bg)}
+.mecard.bad{border-color:#7a3340}
+.mehead{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.mehead b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mehead button{min-height:34px;min-width:34px;padding:0}
+.mehead .danger{color:#ff8da0}
+.mebadge:empty{display:none}
+.mefield{display:flex;flex-direction:column;gap:3px;margin:8px 0;font-size:12px;color:var(--mut)}
+.mefield input[type=text],.mefield select{font-size:15px;color:var(--fg);width:100%}
+.mecheck{display:flex;align-items:center;gap:8px;font-size:14px;margin:8px 0}
+.meerr{color:#ff8da0;font-size:12px}
+.meerr:empty{display:none}
+
+/* local models */
+#lmPanel{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.55);display:flex;justify-content:center;align-items:flex-start;padding:max(env(safe-area-inset-top),12px) 10px 10px}
+#lmCard{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(100%,640px);max-height:calc(100dvh - 24px);overflow:auto;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#lmProg{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 10px;background:var(--bg)}
+#lmBody .smain .src{white-space:pre-line}
+#lmBody code{font-size:12px;overflow-wrap:anywhere}
+.setsec{margin:0 0 14px}
+.setsec h4{margin:10px 0 2px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.setrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #1d222b}
+.setrow .smain{flex:1;min-width:0;overflow-wrap:anywhere}
+.setrow button{flex:none;min-height:36px;padding:2px 14px}
+.mecheck{display:flex;align-items:center;gap:8px;font-size:14px;margin:8px 0}
+.meerr{color:#ff8da0;font-size:12px;margin-top:6px}
+
+/* settings sidebar footer */
+.pane-in{display:flex;flex-direction:column;min-height:100%}
+.pane-foot{margin-top:auto;position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:10px 0 max(env(safe-area-inset-bottom),8px)}
+.pane-foot .row{margin:0}
+.pane-foot .row+.row{margin-top:8px}
+
+/* data explorer */
+#dxPanel{position:fixed;inset:0;z-index:36;background:rgba(0,0,0,.55);display:flex;justify-content:center;align-items:flex-start;padding:max(env(safe-area-inset-top),12px) 10px 10px}
+#dxCard{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(100%,980px);height:calc(100dvh - 24px);display:flex;flex-direction:column;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#dxBody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(220px,40%) 1fr;gap:10px;margin-top:8px}
+#dxTree,#dxDetail{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:0}
+#dxDetail{padding:10px}
+@media (max-width:720px){#dxBody{grid-template-columns:1fr;grid-template-rows:minmax(0,42%) minmax(0,1fr)}}
+.dxrow{display:flex;align-items:center;gap:6px;min-height:34px;padding:0 8px 0 6px;cursor:pointer;white-space:nowrap;border-radius:6px;outline-offset:-2px}
+.dxrow:hover{background:#171c26}
+.dxrow.sel{background:#1c2a44}
+.dxrow.dxdim{color:var(--mut);font-size:13px}
+.dxcaret{width:14px;flex:none;color:var(--mut);text-align:center}
+.dxicon{flex:none}
+.dxlabel{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.dxmeta{flex:none;font-size:12px;color:var(--mut)}
+.dxtitle{display:block;margin-bottom:8px;overflow-wrap:anywhere}
+.dxkv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px;margin-bottom:10px}
+.dxkv .k{color:var(--mut)}
+.dxkv .v{overflow-wrap:anywhere}
+#dxDetail .row{margin:8px 0;flex-wrap:wrap}
+#dxDetail .row .danger{color:#ff8da0}
+.dxpre{margin:6px 0;padding:8px;max-height:none;overflow:auto;font-size:12px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;background:#0b0d12;border:1px solid var(--line);border-radius:8px}
+.dximg{max-width:100%;border-radius:8px;background:#0b0d12}
+.meerr{color:#ff8da0;font-size:12px}
+
+/* knowledge graph */
+#kgPanel{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.55);display:flex;justify-content:center;align-items:flex-start;padding:max(env(safe-area-inset-top),12px) 10px 10px}
+#kgCard{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(100%,640px);max-height:calc(100dvh - 24px);overflow:auto;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#kgCanvas{width:100%;height:min(46dvh,340px);margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);touch-action:manipulation;display:block}
+#kgSug{margin-top:4px}
+#kgInfo{margin-top:8px}
+.related{border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin:22px 0 0;background:var(--panel);font-size:14px}
+.related summary{cursor:pointer;color:var(--mut)}
+.rel{display:flex;gap:10px;padding:5px 0;border-top:1px solid #1d222b}
+.rel .pk{flex:0 0 26%;color:var(--mut)}
+.rel .pv{flex:1;min-width:0}
+
+/* coding projects */
+#project{position:absolute;inset:0;z-index:9;background:var(--bg);display:flex;flex-direction:column}
+#pjHead{display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+#pjSel{flex:1;min-width:0}
+#pjHead button{min-height:40px;padding:2px 12px}
+#pjLink{padding:4px 2px;min-height:24px}
+#pjLink button{min-height:28px;padding:0 10px;font-size:13px}
+#pjMain{flex:1;min-height:0;display:grid;grid-template-columns:minmax(190px,30%) 1fr;gap:8px;padding-bottom:6px}
+#pjFiles{overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px;background:var(--panel)}
+#pjEdit{display:flex;flex-direction:column;min-width:0;min-height:0;gap:6px}
+#pjEditHead{display:flex;gap:6px;align-items:center}
+#pjEditHead button{min-height:36px;padding:2px 12px}
+#pjPath{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:13px ui-monospace,monospace}
+#pjText{flex:1;resize:none;font:13px/1.5 ui-monospace,monospace;white-space:pre;overflow:auto;tab-size:2;min-height:120px}
+.pjf{display:flex;align-items:center;gap:6px;min-height:38px;padding:0 2px 0 calc(6px + var(--d,0) * 14px);border-radius:8px;cursor:pointer}
+.pjf:hover,.pjf.on{background:var(--bg)}
+.pjf.on{box-shadow:inset 3px 0 0 var(--acc)}
+.pjf.dir{color:var(--mut);cursor:default}
+.pjf .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pjEmpty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--mut);text-align:center;padding:24px}
+@media (max-width:899px){#pjMain{grid-template-columns:1fr}#pjMain[data-pane=files] #pjEdit{display:none}#pjMain[data-pane=editor] #pjFiles{display:none}}
+@media (min-width:900px){#pjBack{display:none}}
+#pvDlg{width:min(96vw,900px);height:80dvh;padding:10px}
+#pvFrame{width:100%;height:calc(100% - 44px);border:1px solid var(--line);border-radius:8px;background:#fff}
+#ctxDlg:has(.pjrows){width:min(94vw,580px)}
+.pjrows{max-height:42vh;overflow:auto;margin-top:8px}
+.pjrow{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;margin:8px 0}
+.pjrow input[type=text]{width:100%;font:13px ui-monospace,monospace;min-height:36px}
+.pjbtn{font-size:12px}
+.msg.flash{animation:flash 1.7s ease}
+@keyframes flash{0%,60%{background:rgba(110,168,255,.28)}100%{background:var(--panel)}}
+#tabbar button.linked .ti::before{content:"";position:absolute;bottom:2px;right:-7px;width:7px;height:7px;border-radius:50%;background:#6fd08c}
+
+/* chat history */
+#chatPanel{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.55);display:flex;justify-content:center;align-items:flex-start;padding:max(env(safe-area-inset-top),12px) 10px 10px}
+#chatCard{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(100%,560px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#chatList{overflow:auto;margin-top:8px;flex:1;min-height:60px}
+.chatrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.chatrow:hover{background:var(--bg)}
+.chatrow.on{border-color:var(--acc);background:var(--bg)}
+.cmain{flex:1;min-width:0}
+.cmain b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmain .src{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmore{width:38px;min-height:38px;padding:0;border:0;background:transparent;color:var(--mut);flex:none}
+
+/* docs sidebar + tab bar */
+.search-row{display:flex;gap:8px;margin:6px 0}
+.search-row input{flex:1;min-width:0}
+#docMenu{width:44px;padding:0;font-size:20px;flex:none}
+#idxStatus:empty{display:none}
+#idxStatus{margin:-2px 2px 6px}
+#ctxMenu hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
+#docEmpty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--mut);text-align:center;padding:24px}
+@media (min-width:1100px){#docEmptyBtn{display:none}}
+#tabbar{display:flex;flex:none;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#tabbar button{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:54px;padding:4px 0;border:0;border-radius:0;background:transparent;color:var(--mut);font-size:12px}
+#tabbar button:hover{border-color:transparent;background:rgba(255,255,255,.03)}
+#tabbar button.on{color:var(--acc)}
+#tabbar button.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--acc)}
+#tabbar .ti{position:relative;font-size:20px;line-height:1.25}
+#tabbar button.busy .ti::after,#tabbar button.unread .ti::after,#tabbar button.dirty .ti::after{content:"";position:absolute;top:0;right:-8px;width:9px;height:9px;border-radius:50%;background:#ff6b81}
+#tabbar button.busy .ti::after{background:var(--acc);animation:pulse 1.4s infinite}
+#tabbar button.unread .ti::after{background:#6fd08c}
+#tabbar button.dirty .ti::after{background:#e0b341}
+
+/* properties + editor */
+.props{border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin:0 0 14px;background:var(--panel);font-size:14px}
+.props summary{cursor:pointer;color:var(--mut)}
+.prop{display:flex;gap:10px;padding:5px 0;border-top:1px solid #1d222b}
+.prop .pk{flex:0 0 28%;color:var(--mut);overflow-wrap:anywhere}
+.prop .pv{flex:1;min-width:0;overflow-wrap:anywhere}
+.props pre{white-space:pre-wrap;font-size:12px}
+.chip{display:inline-block;padding:0 9px;margin:2px 4px 2px 0;border:1px solid var(--line);border-radius:999px;font-size:12px;background:var(--bg);color:var(--fg)!important;text-decoration:none}
+.perr{color:#ff8da0}
+#editor{position:absolute;inset:0;z-index:12;background:var(--bg);display:flex;flex-direction:column}
+#edHead{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)}
+#edHead b{max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#edHead button{min-height:36px;padding:2px 12px}
+.seg{display:inline-flex}
+.seg button{border-radius:0}
+.seg button:first-child{border-radius:8px 0 0 8px}
+.seg button:last-child{border-radius:0 8px 8px 0;margin-left:-1px}
+#edHead button.on{border-color:var(--acc);color:var(--acc)}
+#edMdPane,#edRawPane{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding-top:6px}
+#edProps{border:1px solid var(--line);border-radius:10px;padding:4px 10px;background:var(--panel);max-height:38%;overflow:auto}
+#edProps summary{cursor:pointer;color:var(--mut);min-height:28px}
+.pf{display:grid;grid-template-columns:minmax(80px,26%) 100px 1fr 38px;gap:6px;margin:5px 0;align-items:center}
+.pf input,.pf select,.pf textarea{width:100%;min-height:36px;padding:4px 8px}
+.pf input[type=checkbox]{width:20px}
+.pf button{min-height:36px;padding:0}
+@media (max-width:640px){.pf{grid-template-columns:1fr 1fr 38px}.pf .pfv{grid-column:1/-1;order:5}}
+#edTools{display:flex;gap:4px;overflow-x:auto;flex:none}
+#edTools button{min-height:34px;min-width:36px;padding:2px 10px;flex:none}
+#edSplit{flex:1;min-height:0;display:flex;gap:8px}
+#edSplit textarea{flex:1;resize:none;line-height:1.55;font:14px/1.55 ui-monospace,monospace;min-width:0}
+#edPreview{flex:1;overflow:auto;padding:4px 10px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
+#edRaw{flex:1;resize:none;font:13px/1.55 ui-monospace,monospace;white-space:pre;overflow:auto}
+#edYamlState{min-height:18px;padding-bottom:4px}
+
+/* extensions */
+.nolibs .msg,.nolibs #viewer,.nolibs #edPreview{white-space:pre-wrap}
+.slot{display:contents}
+.msg-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.msg-actions button{margin-top:0}
+#extList{max-height:55vh;overflow:auto}
+.xcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--bg)}
+.xhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.xdesc{margin:4px 0;font-size:14px}
+.xperms{margin:4px 0}
+.xerr{color:#ff8da0;font-size:13px}
+.xbtns{flex-wrap:wrap}
+.xbtns button{min-height:34px;padding:2px 12px;font-size:14px}
+.xbtns .danger{color:#ff8da0}
+.tag.bad{color:#ff8da0;border-color:rgba(255,141,160,.5)}
+#ctxMsg{white-space:pre-line}
+#cmdDlg{padding:10px;width:min(92vw,480px)}
+#cmdList{max-height:50vh;overflow:auto;margin-top:6px}
+#cmdList button{display:block;width:100%;text-align:left;border:0;background:transparent}
+#cmdList button:hover{background:var(--bg)}
+
+/* debug panel */
+#openDebug{position:relative}
+#dbgBadge{display:inline-block;margin-left:8px;background:#ff6b81;color:#000;border-radius:9px;font-size:11px;font-weight:700;min-width:18px;line-height:18px;padding:0 5px;text-align:center}
+#dbg{position:fixed;left:0;right:0;bottom:0;height:55dvh;z-index:40;background:#0b0d11;border-top:1px solid var(--line);display:flex;flex-direction:column;box-shadow:0 -10px 30px rgba(0,0,0,.5)}
+#dbgHead{display:flex;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line);align-items:center}
+#dbgHead .tab{min-height:34px;padding:2px 14px;font-size:14px}
+#dbgHead .tab.on{border-color:var(--acc);color:var(--acc)}
+#dbgConsole,#dbgState{flex:1;min-height:0;display:flex;flex-direction:column}
+#dbgState{overflow:auto}
+#dbgTools{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:6px 8px;font-size:12px;color:var(--mut)}
+#dbgTools label{display:flex;gap:4px;align-items:center}
+#dbgTools button{min-height:30px;padding:2px 10px;font-size:13px}
+#dbgLog{flex:1;overflow:auto;padding:0 8px 10px;font:12px/1.45 ui-monospace,monospace}
+.lg{white-space:pre-wrap;word-break:break-word;padding:2px 0;border-bottom:1px solid #161a21;max-height:9em;overflow:auto}
+.lg.lv-info{color:#8fc2ff}.lg.lv-warn{color:#e0b341}.lg.lv-error{color:#ff8da0}.lg.lv-debug{color:var(--mut)}
+#dbgKV{padding:0 8px 12px;font-size:13px}
+.kv{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid #161a21}
+.kv b{flex:0 0 38%;color:var(--mut);font-weight:500}
+.kv span{flex:1;min-width:0;overflow-wrap:anywhere}
+@media (min-width:1100px){#dbg{height:40dvh}}
+
+/* streaming cursor */
+.msg.streaming::after{content:"▍";color:var(--acc);animation:blink 1s steps(2,start) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* thinking indicator */
+#log.hide-think details.think{display:none}
+.live-think{display:none;color:var(--mut);font-size:13px;margin-bottom:6px}
+#log.hide-think .live-think{display:block}
+.live-think::after{content:"";animation:dots 1.2s steps(4,end) infinite}
+
+/* dialogs */
+dialog{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(92vw,440px)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.wres{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.wres a{color:var(--acc)}
+#webRes{max-height:44vh;overflow:auto;margin:6px 0}
+
+@keyframes stripes{to{background-position:24px 0,0 0}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(111,208,140,.55)}70%{box-shadow:0 0 0 7px rgba(111,208,140,0)}100%{box-shadow:0 0 0 0 rgba(111,208,140,0)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+@media (prefers-reduced-motion:reduce){.bar i,.mcard.active::after,#dl,#banner,.pane{animation:none;transition:none}}
+
+/* desktop: both sidebars become persistent columns */
+@media (min-width:1100px){
+  .pane{position:static;transform:none!important;width:var(--side);flex:none;box-shadow:none!important;padding-top:12px}
+  #scrim{display:none!important}
+  #openDocs,#openModels,.pane-close{display:none}
+  #top{padding-top:8px}
+}
+</style>
+</head>
+<body>
+<div id="splash" role="status" aria-live="polite">
+  <div class="sp-card">
+    <img src="/icon.svg" alt="">
+    <div class="sp-title">DocLab</div>
+    <div class="sp-bar"><i id="spBar"></i></div>
+    <div id="spText">Starting…</div>
+    <div class="sp-btns" id="spBtns" hidden>
+      <button id="spReload">Reload</button>
+      <button id="spSafe" title="Start with every extension disabled">Safe mode</button>
+      <button id="spReset" title="Remove cached app files and reload. Your documents, chats and models are kept.">Reset app cache</button>
+    </div>
+    <div class="sp-btns"><button id="spSkip" hidden>Continue without waiting</button></div>
+  </div>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let done = false, skipT, watch;
+  const api = window.__splash = {
+    set(text, pct) { if (done) return; $("spText").textContent = text; if (pct != null) $("spBar").style.width = Math.max(6, Math.min(100, pct)) + "%"; },
+    warn(text) { if (done) return; $("spText").textContent = text; $("spBtns").hidden = false; },
+    fail(text) { if (done) return; $("splash").classList.add("fail"); $("spBar").style.width = "100%"; api.warn(text); $("spSkip").hidden = false; },
+    hide() { if (done) return; done = true; clearTimeout(skipT); clearTimeout(watch); const s = $("splash"); s.classList.add("out"); setTimeout(() => s.remove(), 400); },
+  };
+  $("spReload").onclick = () => location.reload();
+  $("spSafe").onclick = () => { location.search = "?safe"; };
+  $("spSkip").onclick = api.hide;
+  $("spReset").onclick = async () => {
+    try {
+      for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+      for (const k of await caches.keys()) if (k.startsWith("doclab")) await caches.delete(k);
+    } catch {}
+    location.reload();
+  };
+  skipT = setTimeout(() => { $("spSkip").hidden = false; }, 4000);
+  watch = setTimeout(() => { if (!window.__booted) api.fail("The app is taking too long to start. Its files may still be downloading, or an update may be stuck."); else api.warn("Still loading… large libraries can take a moment."); }, 12000);
+  addEventListener("error", e => { const t = e.target; if (t && t.tagName === "SCRIPT") api.fail("A script failed to load: " + (t.src || "").split("/").pop()); else if (!t || t === window) api.fail("Startup error: " + (e.message || "unknown")); }, true);
+  addEventListener("unhandledrejection", e => api.fail("Startup error: " + (e.reason && e.reason.message || e.reason)));
+})();
+</script>
+<div id="app">
+
+  <!-- LEFT: documents -->
+  <aside class="pane" id="docsPane" aria-label="Documents">
+    <div class="pane-head"><b>Documents</b><span id="docCount" class="src" style="margin-left:8px"></span><span style="flex:1"></span><button class="pane-close" data-close aria-label="Close">✕</button></div>
+    <div class="search-row">
+      <input id="search" placeholder="Search pages, #tags, key:value…" type="search">
+      <button id="docMenu" aria-label="Documents menu" aria-haspopup="menu" title="Add, import and organise">⋯</button>
+    </div>
+    <div id="idxStatus" class="src"></div>
+    <div class="slot" data-slot="docs-top"></div>
+    <input id="file" type="file" accept=".md,.markdown,.txt" multiple hidden>
+    <input id="dir" type="file" webkitdirectory hidden>
+    <div id="list"></div>
+    <div class="slot" data-slot="docs-bottom"></div>
+  </aside>
+
+  <!-- CENTER: chat -->
+  <main>
+    <header id="top">
+      <button id="openDocs" aria-label="Open documents">☰</button>
+      <button id="openChats" aria-label="Chat history" title="Chat history"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h8A2.5 2.5 0 0 1 16 5.5v4a2.5 2.5 0 0 1-2.5 2.5H8l-3 2.5V12A2.5 2.5 0 0 1 3 9.5z"/><path d="M19 8.5A2.5 2.5 0 0 1 21 11v4.5a2.5 2.5 0 0 1-2 2.45V20l-3-2.5h-4.2a2.5 2.5 0 0 1-2.3-1.5"/></svg></button>
+      <div id="chatHead">
+        <button id="chatLabel" type="button" title="Rename this chat or change the model" aria-label="Chat title and model. Activate to edit.">
+          <span id="chatTitle">New chat</span><span id="chatModel"></span>
+        </button>
+        <div id="chatEdit" hidden>
+          <input id="chatTitleIn" type="text" maxlength="120" aria-label="Chat title" autocomplete="off" spellcheck="false">
+          <select id="modelSel" aria-label="Model"></select>
+        </div>
+      </div>
+      <div class="slot" data-slot="topbar"></div>
+      <button id="openModels" aria-label="Model settings">⚙</button>
+    </header>
+    <div id="topbar" hidden><i id="topProg"></i></div>
+
+    <div id="mainBody">
+      <div class="slot" data-slot="chat-top"></div>
+      <div id="banner" role="status" aria-live="polite" hidden>
+        <span id="bannerIcon"></span>
+        <div id="bannerBody"><b id="bannerTitle"></b><span id="bannerMsg"></span></div>
+        <button id="bannerAction" hidden></button>
+        <button id="bannerClose" aria-label="Dismiss">✕</button>
+      </div>
+      <div id="status"></div>
+      <div id="log"></div>
+
+      <section id="editor" hidden aria-label="Page editor">
+        <div id="edHead">
+          <button id="edDone" aria-label="Close editor">← Done</button>
+          <b id="edTitle"></b>
+          <span id="edState" class="src"></span>
+          <span style="flex:1"></span>
+          <div class="seg">
+            <button id="edModeMd" class="on">Markdown</button><button id="edModeRaw">Raw</button>
+          </div>
+          <button id="edPreviewBtn">Preview</button>
+          <button id="edSave" disabled>Save</button>
+        </div>
+        <div id="edMdPane">
+          <details id="edProps">
+            <summary id="edPropsSum">Properties</summary>
+            <div id="edPropList"></div>
+            <div class="row"><button id="edAddProp" type="button">＋ Property</button></div>
+          </details>
+          <div id="edTools"></div>
+          <div id="edSplit">
+            <textarea id="edMd" spellcheck="true" placeholder="Write markdown…"></textarea>
+            <article id="edPreview" hidden></article>
+          </div>
+        </div>
+        <div id="edRawPane" hidden>
+          <textarea id="edRaw" spellcheck="false"></textarea>
+          <div id="edYamlState" class="src"></div>
+        </div>
+        <datalist id="propKeys"><option value="title"><option value="tags"><option value="aliases"><option value="description"><option value="created"><option value="updated"><option value="date"><option value="status"><option value="author"></datalist>
+      </section>
+
+      <div id="docEmpty" hidden>
+        <div style="font-size:42px">📄</div>
+        <div>No page open</div>
+        <button id="docEmptyBtn">Browse documents</button>
+      </div>
+
+      <section id="project" hidden aria-label="Coding project">
+        <div id="pjHead">
+          <select id="pjSel" aria-label="Project"></select>
+          <button id="pjPreview" title="Preview in a sandbox">▶ Preview</button>
+          <button id="pjMenu" aria-label="Project menu" aria-haspopup="menu">⋯</button>
+        </div>
+        <div id="pjLink" class="src"></div>
+        <div id="pjMain" data-pane="files">
+          <div id="pjFiles"></div>
+          <div id="pjEdit">
+            <div id="pjEditHead">
+              <button id="pjBack" aria-label="Back to files">← Files</button>
+              <b id="pjPath"></b>
+              <span id="pjState" class="src"></span>
+              <button id="pjShow" title="Scroll to the message in the chat">💬</button>
+              <button id="pjSave">Save</button>
+            </div>
+            <textarea id="pjText" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+            <div id="pjSrc" class="src"></div>
+          </div>
+        </div>
+        <div id="pjEmpty" hidden>
+          <div style="font-size:42px">📁</div>
+          <div id="pjEmptyMsg"></div>
+          <button id="pjCreate">Create project from this chat</button>
+        </div>
+      </section>
+
+      <section id="reader" hidden>
+        <div id="readerHead">
+          <b id="readerTitle"></b>
+          <button id="readerEdit" aria-label="Edit page">✎ Edit</button>
+          <span class="slot" data-slot="reader"></span>
+        </div>
+        <article id="viewer"></article>
+      </section>
+    </div>
+
+    <div id="composer">
+      <div class="inrow">
+        <div id="opts" hidden aria-label="Chat options">
+          <label><input type="checkbox" id="useDocs" checked> Use my docs</label>
+          <label><input type="checkbox" id="autoWeb"> Web fallback</label>
+          <div class="slot" data-slot="composer"></div>
+        </div>
+        <textarea id="q" rows="1" placeholder="Ask about your docs…" enterkeyhint="send"></textarea>
+        <button id="optsBtn" type="button" aria-label="Chat options" title="Docs and web search options" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+        <button id="send">Send</button>
+        <button id="stop" hidden>Stop</button>
+      </div>
+    </div>
+
+    <nav id="tabbar" role="tablist" aria-label="Views">
+      <button id="tabChat" class="on" role="tab" aria-selected="true"><span class="ti">💬</span><span>Chat</span></button>
+      <button id="tabDoc" role="tab" aria-selected="false"><span class="ti">📄</span><span>Page</span></button>
+      <button id="tabProject" role="tab" aria-selected="false"><span class="ti">📁</span><span>Project</span></button>
+    </nav>
+  </main>
+
+  <!-- RIGHT: models -->
+  <aside class="pane" id="modelPane" aria-label="Settings">
+    <div class="pane-in">
+      <div class="pane-head"><b>Settings</b><button class="pane-close" data-close aria-label="Close">✕</button></div>
+
+      <div id="dl" hidden>
+        <div class="row src" style="margin:0"><span id="dlTitle" style="flex:1"></span><span id="dlStats"></span></div>
+        <div class="bar"><i id="dlTotal"></i></div>
+        <div id="dlFiles"></div>
+      </div>
+
+      <details class="sec" data-sec="models">
+        <summary>Models</summary>
+        <div id="models"></div>
+        <div class="row"><button id="edit" style="flex:1" title="Add, remove, rename and reorder models">✎ Edit model list</button></div>
+      </details>
+
+      <details class="sec" data-sec="reasoning">
+        <summary>Reasoning</summary>
+        <div class="row src" id="thinkRow">
+          <label title="Switch between the Instruct and Thinking models"><input type="checkbox" id="thinkMode"> Thinking mode</label>
+          <label><input type="checkbox" id="showThink" checked> Show reasoning</label>
+        </div>
+        <div class="row src" id="budgetRow">
+          <span>Budget</span>
+          <input type="range" id="budget" min="256" max="4096" step="256" value="2048" style="flex:1">
+          <span id="budgetVal" style="width:3.5em;text-align:right"></span>
+        </div>
+      </details>
+
+      <details class="sec" data-sec="runtime">
+        <summary>Runtime</summary>
+        <div class="row">
+          <select id="device" title="Inference device" style="flex:1;min-width:0"></select>
+          <select id="dtype" title="Precision" style="flex:1;min-width:0">
+            <option value="auto">Precision: auto</option>
+            <option value="q4f16">q4f16</option>
+            <option value="q4">q4</option>
+            <option value="q8">q8</option>
+            <option value="fp16">fp16</option>
+            <option value="fp32">fp32</option>
+          </select>
+        </div>
+        <div id="devInfo" class="src"></div>
+      </details>
+
+      <details class="sec" data-sec="docstore">
+        <summary>Document storage</summary>
+        <div id="docStoreBody"></div>
+      </details>
+
+      <div class="slot" data-slot="models-bottom"></div>
+
+      <div class="pane-foot">
+        <div class="row"><button id="extBtn" style="flex:1">🧩 Extensions</button><button id="setBtn" style="flex:1" title="Manage cached files, models and storage">🗄️ Storage</button></div>
+        <div class="row"><button id="openDebug" style="flex:1" aria-label="Debug panel" title="Errors, logs and diagnostics">🐞 Debug<span id="dbgBadge" hidden></span></button></div>
+      </div>
+    </div>
+  </aside>
+
+  <div id="scrim" hidden></div>
+  <div id="ctxMenu" hidden></div>
+
+  <div id="setPanel" hidden>
+    <div id="setCard" role="dialog" aria-label="Storage">
+      <div class="row" style="margin:0 0 8px">
+        <b style="flex:1;font-size:16px">Storage</b>
+        <button id="setRefresh" title="Measure again">↻</button>
+        <button id="setClose" aria-label="Close">✕</button>
+      </div>
+      <div id="setBody"></div>
+    </div>
+  </div>
+
+<div id="mePanel" hidden>
+    <div id="meCard" role="dialog" aria-label="Edit model list">
+      <div class="row" style="margin:0 0 6px">
+        <b style="flex:1;font-size:16px">Edit model list</b>
+        <button id="meMenu" aria-label="More actions" aria-haspopup="menu">⋯</button>
+        <button id="meClose" aria-label="Close">✕</button>
+      </div>
+      <p class="src" style="margin:0 0 4px">Models are Hugging Face repositories with ONNX files, such as <code>onnx-community/LFM2.5-350M-ONNX</code>. Changes apply when you press Save.</p>
+      <div id="meList"></div>
+      <div id="meExt"></div>
+      <datalist id="meIds"></datalist>
+      <input id="meFile" type="file" accept=".json,application/json" hidden>
+      <div class="row" style="margin-top:10px">
+        <button id="meAdd">＋ Add model</button>
+        <span style="flex:1"></span>
+        <button id="meCancel">Cancel</button>
+        <button id="meSave">Save</button>
+      </div>
+    </div>
+  </div>
+
+<div id="lmPanel" hidden>
+    <div id="lmCard" role="dialog" aria-label="Local models and export">
+      <div class="row" style="margin:0 0 8px">
+        <b style="flex:1;font-size:16px">Local models &amp; export</b>
+        <button id="lmRefresh" title="Check again">↻</button>
+        <button id="lmClose" aria-label="Close">✕</button>
+      </div>
+      <div id="lmProg" hidden></div>
+      <div id="lmBody"></div>
+    </div>
+  </div>
+
+<div id="dxPanel" hidden>
+    <div id="dxCard" role="dialog" aria-label="Explore app data">
+      <div class="row" style="margin:0 0 4px">
+        <b style="flex:1;font-size:16px">Explore app data</b>
+        <button id="dxRefresh" title="Reload">↻</button>
+        <button id="dxClose" aria-label="Close">✕</button>
+      </div>
+      <div id="dxStatus" class="src"></div>
+      <input id="dxFilter" type="search" placeholder="Filter by name…" aria-label="Filter by name" style="width:100%;margin-top:6px">
+      <div id="dxBody">
+        <div id="dxTree" role="tree" aria-label="App data"></div>
+        <div id="dxDetail" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+<div id="kgPanel" hidden>
+    <div id="kgCard" role="dialog" aria-label="Knowledge graph">
+      <div class="row" style="margin:0 0 6px">
+        <b style="flex:1;font-size:16px">Knowledge graph</b>
+        <button id="kgRebuild" title="Re-analyse every page">Rebuild</button>
+        <button id="kgClose" aria-label="Close">✕</button>
+      </div>
+      <div id="kgStats" class="src"></div>
+      <div class="row src" style="gap:16px;flex-wrap:wrap">
+        <label><input type="checkbox" id="kgUseSearch"> Use in search</label>
+        <label><input type="checkbox" id="kgUseChat"> Use in chat answers</label>
+      </div>
+      <input id="kgQ" type="search" placeholder="Find a page or concept…" style="width:100%">
+      <div id="kgSug"></div>
+      <canvas id="kgCanvas"></canvas>
+      <div id="kgInfo"></div>
+    </div>
+  </div>
+
+  <div id="chatPanel" hidden>
+    <div id="chatCard" role="dialog" aria-label="Chat history">
+      <div class="row" style="margin:0 0 8px">
+        <b style="flex:1;font-size:16px">Chats</b>
+        <button id="chatNew">＋ New</button>
+        <button id="chatMenu" aria-label="More chat actions" aria-haspopup="menu">⋯</button>
+        <button id="chatClose" aria-label="Close">✕</button>
+      </div>
+      <input id="chatSearch" type="search" placeholder="Search chats…" style="width:100%">
+      <input id="chatImportFile" type="file" accept=".json,application/json" hidden>
+      <div id="chatList"></div>
+    </div>
+  </div>
+
+  <section id="dbg" hidden aria-label="Debug panel">
+    <div id="dbgHead">
+      <button class="tab on" data-tab="console">Console</button>
+      <button class="tab" data-tab="state">State</button>
+      <span style="flex:1"></span>
+      <button id="dbgClose" aria-label="Close debug panel">✕</button>
+    </div>
+    <div id="dbgConsole">
+      <div id="dbgTools">
+        <label><input type="checkbox" data-lv="log" checked> log</label>
+        <label><input type="checkbox" data-lv="info" checked> info</label>
+        <label><input type="checkbox" data-lv="warn" checked> warn</label>
+        <label><input type="checkbox" data-lv="error" checked> error</label>
+        <label><input type="checkbox" data-lv="debug"> debug</label>
+        <label><input type="checkbox" id="dbgWorker" checked> worker</label>
+        <span style="flex:1"></span>
+        <button id="dbgCopy">Copy</button>
+        <button id="dbgSave">Save</button>
+        <button id="dbgClear">Clear</button>
+      </div>
+      <div id="dbgLog"></div>
+    </div>
+    <div id="dbgState" hidden>
+      <div class="row" style="margin:6px 8px"><button id="dbgReport">Copy report</button><button id="dbgRefresh">Refresh</button></div>
+      <div id="dbgKV"></div>
+    </div>
+  </section>
+</div>
+
+<dialog id="extDlg" style="width:min(94vw,560px)">
+  <h3 style="margin:0 0 6px">Extensions</h3>
+  <p class="src">Extensions run with full access to this app and its data. Install only from sources you trust. Open the app with <code>?safe</code> in the address to start with every extension disabled.</p>
+  <div id="extList"></div>
+  <input id="extFile" type="file" accept=".zip,application/zip" hidden>
+  <div class="row" style="justify-content:flex-end;flex-wrap:wrap">
+    <button id="extCmds">Commands</button>
+    <button id="extClose">Close</button>
+    <button id="extInstall">Install from zip…</button>
+  </div>
+</dialog>
+<dialog id="cmdDlg">
+  <input id="cmdQ" placeholder="Type a command…" style="width:100%">
+  <div id="cmdList"></div>
+</dialog>
+<dialog id="pvDlg">
+  <div class="row" style="margin:0 0 6px"><b style="flex:1">Preview</b><span class="src">Runs in a sandbox with no network access.</span><button id="pvClose">Close</button></div>
+  <iframe id="pvFrame" sandbox="allow-scripts allow-modals" title="Project preview"></iframe>
+</dialog>
+<dialog id="ctxDlg">
+  <h3 id="ctxTitle" style="margin:0 0 6px"></h3>
+  <p id="ctxMsg" class="src"></p>
+  <form id="ctxForm"></form>
+  <datalist id="ctxList"></datalist>
+  <div class="row" style="justify-content:flex-end">
+    <button id="ctxCancel">Cancel</button>
+    <button id="ctxOk">Save</button>
+  </div>
+</dialog>
+<dialog id="webDlg">
+  <h3 style="margin:0 0 6px">Web search</h3>
+  <p class="src">Your query is sent to the selected provider. Saved pages become markdown docs in your library.</p>
+  <div class="row">
+    <select id="webProvider" style="flex:1">
+      <option value="wikipedia">Wikipedia (no setup)</option>
+      <option value="searxng">SearXNG (your instance)</option>
+    </select>
+  </div>
+  <div class="row" id="searxRow" hidden>
+    <input id="searxUrl" placeholder="https://searx.example.org" style="flex:1">
+  </div>
+  <div class="row"><input id="webQ" placeholder="Search…" style="flex:1;min-width:0"><button id="webGo">Search</button></div>
+  <div id="webMsg" class="src"></div>
+  <div id="webRes"></div>
+  <div class="row" style="justify-content:flex-end">
+    <button id="webClose">Close</button>
+    <button id="webSave">Save selected</button>
+  </div>
+</dialog>
+<script type="module" src="main.js"></script>
+</body>
+</html>

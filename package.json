@@ -1,0 +1,21 @@
+{
+  "name": "doclab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline-first PWA for Markdown documentation, local LLM research chat and coding projects.",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "vite",
+    "start": "vite",
+    "build": "vite build && node scripts/build-extensions.js",
+    "preview": "vite preview",
+    "build:extensions": "node scripts/build-extensions.js",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0"
+  }
+}
