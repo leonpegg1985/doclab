@@ -43,3 +43,6 @@ $RECYCLE.BIN/
 .directory
 .Trash-*
 .nfs*
+
+### Custom ###
+config-git.sh
