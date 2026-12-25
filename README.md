@@ -1,16 +1,21 @@
 # DocLab
 
+[![Build and deploy](https://github.com/leonpegg1985/doclab/actions/workflows/build.yml/badge.svg?branch=main&event=push)](https://github.com/leonpegg1985/doclab/actions/workflows/build.yml)
+[![Live site](https://img.shields.io/badge/site-GitHub_Pages-blue?logo=github)](https://leonpegg1985.github.io/doclab/)
+
 Offline markdown documentation viewer + LLM research tool.
 Runs LFM2.5 models in the browser with Transformers.js, in a Web Worker (WebGPU or WASM).
 
 ## Run
 
     npm install
-    npm run dev          # Vite dev server, http://localhost:8080
+    npm run dev          # Vite dev server, http://localhost:3000
     npm run build        # bundles the app into dist/ (and the extension zips into dist/extensions/)
     npm run preview      # serves dist/ locally to try the production build
+    npm run typecheck    # type-checks the UI library in src/ui
 
-`dist/` is a static site: copy it to any web host (HTTPS or localhost is required for service workers). The service worker
+The project is an npm workspace with two packages, `@doclab/app` (`src/app`) and `@doclab/lib-ui` (`src/ui`); `npm install` at the root installs both,
+and the scripts above run from the root. `dist/` is a static site: copy it to any web host (HTTPS or localhost is required for service workers). The service worker
 (`dist/sw.js`) is written by a small Vite plugin in `scripts/vite-service-worker.js`, which fills its offline file list with the
 hashed files of the build. The PWA plugin is not used. Requires Node.js 20.19 or newer.
 
@@ -28,6 +33,11 @@ as ordinary Markdown files (`guide/intro` becomes `guide/intro.md`), so any edit
 - After a browser restart the browser may ask for permission to open the folder again; DocLab shows a Reconnect button.
 - "Use the browser instead" switches back and can copy the folder's pages into the browser. Files in the folder are never deleted by switching.
 - Deleting a page in DocLab deletes its file. Needs a browser with the File System Access API (Chrome, Edge and other Chromium browsers).
+
+## Dev container
+
+`.devcontainer/devcontainer.json` sets up VS Code Dev Containers and GitHub Codespaces: Node 24, the GitHub CLI, `npm ci` (or `npm install` until a lock file is committed)
+after the container is created, and forwarded ports 3000 (`npm run dev`) and 4173 (`npm run preview`).
 
 ## Offline use
 
@@ -62,10 +72,10 @@ Pin and vendor the CDN libraries (@huggingface/transformers, marked, dompurify):
 
 ## Project layout
 
-    src/app/          the web app (Vite root; static files are in src/app/public/)
+    src/app/          @doclab/app: the web app and its Vite settings (static files are in src/app/public/)
+    src/ui/           @doclab/lib-ui: the UI library, TypeScript web components (see src/ui/README.md)
     src/extensions/   extension sources; `npm run build:extensions` writes zips to dist/extensions/
     scripts/          the service worker plugin for Vite, and the extension packager
-    vite.config.js    Vite settings (root src/app, output dist/)
     dist/             the build (not committed)
     doc/              documentation: EXTENSIONS.md, project-structure.md
 

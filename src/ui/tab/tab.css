@@ -1,0 +1,2 @@
+:host { display: block; padding: 12px 0; }
+:host(:not([selected])) { display: none; }

@@ -1,10 +1,10 @@
 # Project structure
 
 ```
-src/app/          the web app: the Vite root (index.html, sw.js and main.js are at its root; static files are in public/)
+src/app/          @doclab/app: the web app and its Vite settings; the Vite root (index.html, sw.js and main.js are at its root; static files are in public/)
 src/extensions/   extension sources, one folder per extension (built into zips by `npm run build:extensions`)
+src/ui/           @doclab/lib-ui: TypeScript web components, one folder per component (see src/ui/README.md)
 scripts/          Vite service worker plugin, extension packager
-vite.config.js    build settings
 dist/             build output (npm run build)
 doc/              documentation
 ```

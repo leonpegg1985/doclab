@@ -1,0 +1,10 @@
+:host { display: block; outline: none; }
+.item {
+  display: flex; align-items: center; gap: var(--dl-gap); padding: 9px 12px; border-radius: 6px;
+  color: var(--dl-fg); cursor: pointer; user-select: none; white-space: nowrap;
+}
+:host(:hover) .item, :host(:focus) .item { background: rgba(110, 168, 255, 0.16); }
+:host(:focus-visible) .item { outline: 2px solid var(--dl-accent); outline-offset: -2px; }
+:host([danger]) .item { color: var(--dl-danger); }
+:host([disabled]) .item { opacity: 0.45; cursor: not-allowed; }
+:host([disabled]:hover) .item { background: transparent; }

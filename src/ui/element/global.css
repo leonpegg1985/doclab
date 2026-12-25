@@ -1,0 +1,29 @@
+/* Shared styles for every DocLab element. They are adopted by each element's shadow root as one constructable stylesheet,
+   shared by reference, ahead of the element's own styles (so an element's CSS can override anything here).
+   Changing the sheet at run time restyles every element at once: DlElement.globalStyles.replaceSync(css).
+
+   The tokens read the app's own colours (--bg, --panel, --line, --fg, --mut, --acc) when they exist, so components follow the app theme.
+   Override any --dl-* token on an element or one of its parents to restyle it. */
+:host {
+  --dl-bg: var(--bg, #0f1115);
+  --dl-panel: var(--panel, #171a21);
+  --dl-line: var(--line, #2a2f3a);
+  --dl-fg: var(--fg, #e6e8ee);
+  --dl-muted: var(--mut, #8b93a5);
+  --dl-accent: var(--acc, #6ea8ff);
+  --dl-danger: #ff6b6b;
+  --dl-warn: #f5b942;
+  --dl-radius: 8px;
+  --dl-gap: 8px;
+  --dl-control-height: 40px;
+  --dl-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+  box-sizing: border-box;
+  display: block;
+  color: var(--dl-fg);
+  font: inherit;
+}
+:host([hidden]) { display: none !important; }
+*, *::before, *::after { box-sizing: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--dl-accent); outline-offset: 2px; }
+button { margin: 0; font: inherit; color: inherit; }

@@ -1,0 +1,8 @@
+.list { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--dl-line); }
+.tab {
+  flex: none; min-height: var(--dl-control-height); padding: 8px 14px; background: transparent; color: var(--dl-muted);
+  border: 0; border-bottom: 2px solid transparent; font: inherit; cursor: pointer;
+}
+.tab:hover { color: var(--dl-fg); }
+.tab[aria-selected="true"] { color: var(--dl-fg); border-bottom-color: var(--dl-accent); }
+.tab:disabled { opacity: 0.45; cursor: not-allowed; }

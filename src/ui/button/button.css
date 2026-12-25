@@ -1,0 +1,18 @@
+:host { display: inline-block; }
+:host([disabled]) { pointer-events: none; }
+:host([block]) { display: block; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--dl-gap);
+  width: 100%; min-height: var(--dl-control-height); padding: 8px 12px;
+  background: var(--dl-panel); color: var(--dl-fg);
+  border: 1px solid var(--dl-line); border-radius: var(--dl-radius);
+  font: inherit; font-size: 16px; line-height: 1.2; cursor: pointer;
+}
+.btn:hover { border-color: var(--dl-accent); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+:host([variant="primary"]) .btn { background: var(--dl-accent); border-color: var(--dl-accent); color: #08101f; font-weight: 600; }
+:host([variant="danger"]) .btn { border-color: var(--dl-danger); color: var(--dl-danger); }
+:host([variant="danger"]) .btn:hover { background: var(--dl-danger); color: #1b0a0a; }
+:host([variant="ghost"]) .btn { background: transparent; border-color: transparent; }
+:host([variant="ghost"]) .btn:hover { border-color: var(--dl-line); }
+::slotted([slot="start"]), ::slotted([slot="end"]) { flex: none; }

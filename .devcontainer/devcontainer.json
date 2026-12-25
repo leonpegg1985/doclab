@@ -1,0 +1,35 @@
+{
+  "name": "DocLab (npm workspaces + Vite + TypeScript)",
+  // Node 24 matches the GitHub workflow; the image already includes Node, npm and git
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "github.vscode-github-actions"
+      ],
+      "settings": {
+        // use the TypeScript that npm installs (version 6), not the one bundled with VS Code
+        "typescript.tsdk": "node_modules/typescript/lib",
+        "typescript.enablePromptUseWorkspaceTsdk": true,
+        "files.watcherExclude": {
+          "**/node_modules/**": true,
+          "**/dist/**": true
+        }
+      }
+    },
+    "codespaces": {
+      "openFiles": ["README.md"]
+    }
+  },
+  // installs every workspace (@doclab/app, @doclab/lib-ui); uses the lock file once it is committed
+  "postCreateCommand": "if [ -f package-lock.json ]; then npm ci; else npm install; fi",
+  // 3000 = Vite dev server (npm run dev), 4173 = Vite preview of dist/ (npm run preview), which is where the service worker can be tried
+  "forwardPorts": [3000, 4173],
+  "portsAttributes": {
+    "3000": { "label": "Vite dev server", "onAutoForward": "notify" },
+    "4173": { "label": "Vite preview (production build)", "onAutoForward": "notify" }
+  }
+}

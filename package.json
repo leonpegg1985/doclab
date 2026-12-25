@@ -4,18 +4,20 @@
   "private": true,
   "type": "module",
   "description": "Offline-first PWA for Markdown documentation, local LLM research chat and coding projects.",
+  "workspaces": [
+    "src/app",
+    "src/ui"
+  ],
   "engines": {
     "node": ">=20.19"
   },
   "scripts": {
-    "dev": "vite",
-    "start": "vite",
-    "build": "vite build && node scripts/build-extensions.js",
-    "preview": "vite preview",
+    "dev": "npm run dev -w @doclab/app",
+    "start": "npm run dev -w @doclab/app",
+    "build": "npm run build -w @doclab/app && npm run build:extensions",
+    "preview": "npm run preview -w @doclab/app",
     "build:extensions": "node scripts/build-extensions.js",
+    "typecheck": "npm run typecheck -w @doclab/lib-ui",
     "test": "node --test"
-  },
-  "devDependencies": {
-    "vite": "^8.4.0"
   }
 }

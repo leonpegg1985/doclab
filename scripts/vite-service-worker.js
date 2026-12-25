@@ -1,4 +1,3 @@
-
 // A small Vite plugin (not vite-plugin-pwa): after the bundle is built it writes the service worker to the output folder
 // with the bundle's file names filled into its SHELL list, and copies the service worker's helper scripts next to it.
 import { readFileSync } from "node:fs";

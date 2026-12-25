@@ -1,0 +1,2 @@
+/* Styles of the bare <dl-element> only. Shared styles and tokens are in global.css. */
+:host { display: block; }
